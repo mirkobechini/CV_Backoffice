@@ -25,9 +25,11 @@
                 <a href="{{ route('admin.csv.export', 'deadlines') }}" class="btn" title="{{ __('Scarica CSV') }}">
                     <i class="fa-solid fa-download"></i> CSV
                 </a>
-                <a href="{{ route('admin.deadlines.create') }}" class="btn primary">
-                    <i class="fa-solid fa-plus"></i> {{ __('Nuova scadenza') }}
-                </a>
+                @can('create', \App\Models\Deadline::class)
+                    <a href="{{ route('admin.deadlines.create') }}" class="btn primary">
+                        <i class="fa-solid fa-plus"></i> {{ __('Nuova scadenza') }}
+                    </a>
+                @endcan
             </div>
         </div>
 

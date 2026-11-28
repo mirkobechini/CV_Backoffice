@@ -3,8 +3,10 @@
 <div class="veh-card">
     <div class="head">
         <h3>{{ __('Scadenze') }}</h3>
-        <a href="{{ route('admin.deadlines.create', ['vehicle_id' => $vehicle->id, 'back' => url()->full()]) }}"
-            class="veh-btn-add" title="{{ __('Nuova scadenza') }}" aria-label="{{ __('Nuova scadenza') }}"><i class="fa-solid fa-plus"></i></a>
+        @can('create', \App\Models\Deadline::class)
+            <a href="{{ route('admin.deadlines.create', ['vehicle_id' => $vehicle->id, 'back' => url()->full()]) }}"
+                class="veh-btn-add" title="{{ __('Nuova scadenza') }}" aria-label="{{ __('Nuova scadenza') }}"><i class="fa-solid fa-plus"></i></a>
+        @endcan
     </div>
     <div class="body">
         @forelse ($activeDeadlines as $deadline)

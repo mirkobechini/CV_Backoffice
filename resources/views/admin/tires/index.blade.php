@@ -111,9 +111,11 @@
                         @endforeach
                     </select>
                 </form>
-                <a href="{{ route('admin.tires.create') }}" class="btn primary">
-                    <i class="fa-solid fa-plus"></i> {{ __('Nuovo set') }}
-                </a>
+                @can('create', \App\Models\Tire::class)
+                    <a href="{{ route('admin.tires.create') }}" class="btn primary">
+                        <i class="fa-solid fa-plus"></i> {{ __('Nuovo set') }}
+                    </a>
+                @endcan
             </div>
         </div>
 

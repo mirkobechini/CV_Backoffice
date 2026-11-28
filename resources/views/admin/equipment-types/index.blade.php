@@ -22,9 +22,11 @@
                                 class="fa-solid fa-xmark"></i></a>
                     @endif
                 </form>
-                <a href="{{ route('admin.equipment-types.create') }}" class="btn primary">
-                    <i class="fa-solid fa-plus"></i> {{ __('Nuovo tipo') }}
-                </a>
+                @can('create', \App\Models\EquipmentType::class)
+                    <a href="{{ route('admin.equipment-types.create') }}" class="btn primary">
+                        <i class="fa-solid fa-plus"></i> {{ __('Nuovo tipo') }}
+                    </a>
+                @endcan
             </div>
         </div>
 

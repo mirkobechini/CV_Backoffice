@@ -281,18 +281,30 @@
             <i class="fa-solid fa-plus"></i>
         </button>
         <div class="bottom-nav-add-menu" id="bottom-nav-add-menu">
-            <a href="{{ route('admin.vehicles.create') }}"><i class="fa-solid fa-truck"></i>
-                {{ __('Nuovo veicolo') }}</a>
-            <a href="{{ route('admin.issues.create') }}"><i class="fa-solid fa-triangle-exclamation"></i>
-                {{ __('Nuovo guasto') }}</a>
-            <a href="{{ route('admin.fuel-logs.create') }}"><i class="fa-solid fa-gas-pump"></i>
-                {{ __('Nuovo rifornimento') }}</a>
-            <a href="{{ route('admin.maintenance-records.create') }}"><i class="fa-solid fa-calendar-check"></i>
-                {{ __('Nuovo appuntamento') }}</a>
-            <a href="{{ route('admin.equipment-issues.create') }}"><i class="fa-solid fa-screwdriver-wrench"></i>
-                {{ __('Nuovo guasto attrezzatura') }}</a>
-            <a href="{{ route('admin.equipment-maintenance-records.create') }}"><i class="fa-solid fa-calendar-plus"></i>
-                {{ __('Nuovo appuntamento attrezzatura') }}</a>
+            @can('create', \App\Models\Vehicle::class)
+                <a href="{{ route('admin.vehicles.create') }}"><i class="fa-solid fa-truck"></i>
+                    {{ __('Nuovo veicolo') }}</a>
+            @endcan
+            @can('create', \App\Models\Issue::class)
+                <a href="{{ route('admin.issues.create') }}"><i class="fa-solid fa-triangle-exclamation"></i>
+                    {{ __('Nuovo guasto') }}</a>
+            @endcan
+            @can('create', \App\Models\FuelLog::class)
+                <a href="{{ route('admin.fuel-logs.create') }}"><i class="fa-solid fa-gas-pump"></i>
+                    {{ __('Nuovo rifornimento') }}</a>
+            @endcan
+            @can('create', \App\Models\MaintenanceRecord::class)
+                <a href="{{ route('admin.maintenance-records.create') }}"><i class="fa-solid fa-calendar-check"></i>
+                    {{ __('Nuovo appuntamento') }}</a>
+            @endcan
+            @can('create', \App\Models\EquipmentIssue::class)
+                <a href="{{ route('admin.equipment-issues.create') }}"><i class="fa-solid fa-screwdriver-wrench"></i>
+                    {{ __('Nuovo guasto attrezzatura') }}</a>
+            @endcan
+            @can('create', \App\Models\EquipmentMaintenanceRecord::class)
+                <a href="{{ route('admin.equipment-maintenance-records.create') }}"><i class="fa-solid fa-calendar-plus"></i>
+                    {{ __('Nuovo appuntamento attrezzatura') }}</a>
+            @endcan
         </div>
     </div>
     <a class="bottom-nav-link {{ request()->routeIs('admin.issues.*') ? 'active' : '' }}"

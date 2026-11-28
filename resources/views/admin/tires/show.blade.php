@@ -27,13 +27,17 @@
         <a href="{{ request('back', route('admin.tires.index')) }}" class="btn ghost">
             <i class="fa-solid fa-arrow-left"></i> {{ __('Torna') }}
         </a>
-        <a href="{{ route('admin.tires.edit', ['tire' => $tire->id, 'back' => url()->full()]) }}" class="btn primary">
-            <i class="fa-solid fa-pen"></i> {{ __('Modifica') }}
-        </a>
-        <button type="button" class="btn danger" data-bs-toggle="modal"
-            data-bs-target="#confirmDeleteModal-{{ $tire->id }}">
-            <i class="fa-solid fa-trash"></i> {{ __('Elimina') }}
-        </button>
+        @can('update', $tire)
+            <a href="{{ route('admin.tires.edit', ['tire' => $tire->id, 'back' => url()->full()]) }}" class="btn primary">
+                <i class="fa-solid fa-pen"></i> {{ __('Modifica') }}
+            </a>
+        @endcan
+        @can('delete', $tire)
+            <button type="button" class="btn danger" data-bs-toggle="modal"
+                data-bs-target="#confirmDeleteModal-{{ $tire->id }}">
+                <i class="fa-solid fa-trash"></i> {{ __('Elimina') }}
+            </button>
+        @endcan
     </div>
 
     <div class="dl-header">

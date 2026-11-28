@@ -10,6 +10,10 @@ Tutte le modifiche significative a questo progetto saranno documentate in questo
 
 ### Fixed
 
+- Un utente con ruolo "membro" (non capo/sottocapo) vedeva comunque i pulsanti "Nuovo X"/Modifica/Elimina su tutta l'app, pur non potendoli usare (403 al click): ora nascosti ovunque in base agli stessi permessi già verificati lato server (segnalato da Mirko 2026-11-28).
+
+### Fixed
+
 - L'occhiello mostra/nascondi password (login, reset/conferma password, cambio password profilo, conferma 2FA, conferma eliminazione account) appariva accanto all'etichetta "Password" invece che dentro il campo (segnalato da Mirko 2026-11-27, issue-709).
 
 ## [v2.6.0] - 2026-11-27

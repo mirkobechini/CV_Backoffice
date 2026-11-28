@@ -41,18 +41,22 @@
         <a href="{{ request('back', route('admin.maintenance-records.index')) }}" class="btn ghost">
             <i class="fa-solid fa-arrow-left"></i> {{ __('Torna') }}
         </a>
-        @if ($showCompleteButton)
-            <x-admin.complete-maintenance-modal :maintenanceRecord="$maintenanceRecord"
-                :disabledReason="$completeDisabledReason" />
-        @endif
-        <a href="{{ route('admin.maintenance-records.edit', ['maintenanceRecord' => $maintenanceRecord->id, 'back' => url()->full()]) }}"
-            class="btn primary">
-            <i class="fa-solid fa-pen"></i> {{ __('Modifica') }}
-        </a>
-        <button type="button" class="btn danger" data-bs-toggle="modal"
-            data-bs-target="#confirmDeleteModal-{{ $maintenanceRecord->id }}">
-            <i class="fa-solid fa-trash"></i> {{ __('Elimina') }}
-        </button>
+        @can('update', $maintenanceRecord)
+            @if ($showCompleteButton)
+                <x-admin.complete-maintenance-modal :maintenanceRecord="$maintenanceRecord"
+                    :disabledReason="$completeDisabledReason" />
+            @endif
+            <a href="{{ route('admin.maintenance-records.edit', ['maintenanceRecord' => $maintenanceRecord->id, 'back' => url()->full()]) }}"
+                class="btn primary">
+                <i class="fa-solid fa-pen"></i> {{ __('Modifica') }}
+            </a>
+        @endcan
+        @can('delete', $maintenanceRecord)
+            <button type="button" class="btn danger" data-bs-toggle="modal"
+                data-bs-target="#confirmDeleteModal-{{ $maintenanceRecord->id }}">
+                <i class="fa-solid fa-trash"></i> {{ __('Elimina') }}
+            </button>
+        @endcan
     </div>
 
     <div class="dl-header">

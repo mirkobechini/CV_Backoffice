@@ -42,9 +42,11 @@
                     <a href="{{ route('admin.csv.export', 'mileage-logs') }}" class="btn" title="{{ __('Scarica CSV') }}">
                         <i class="fa-solid fa-download"></i> CSV
                     </a>
-                    <a href="{{ route('admin.mileage-logs.create') }}" class="btn primary">
-                        <i class="fa-solid fa-plus"></i> {{ __('Nuovo chilometraggio') }}
-                    </a>
+                    @can('create', \App\Models\MileageLog::class)
+                        <a href="{{ route('admin.mileage-logs.create') }}" class="btn primary">
+                            <i class="fa-solid fa-plus"></i> {{ __('Nuovo chilometraggio') }}
+                        </a>
+                    @endcan
                 </div>
             </div>
 

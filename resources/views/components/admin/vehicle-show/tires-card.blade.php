@@ -4,11 +4,15 @@
     <div class="head">
         <h3>{{ __('Pneumatici') }}</h3>
         <div style="display:flex; gap:6px;">
-            <a href="{{ route('admin.maintenance-records.create', ['vehicle_id' => $vehicle->id, 'activity_type' => 'Cambio Gomme', 'back' => url()->full()]) }}"
-                class="veh-btn-add" title="{{ __('Registra cambio gomme') }}" aria-label="{{ __('Registra cambio gomme') }}"><i
-                    class="fa-solid fa-arrows-rotate"></i></a>
-            <a href="{{ route('admin.tires.create', ['vehicle_id' => $vehicle->id, 'back' => url()->full()]) }}"
-                class="veh-btn-add" title="{{ __('Nuovo set di gomme') }}" aria-label="{{ __('Nuovo set di gomme') }}"><i class="fa-solid fa-plus"></i></a>
+            @can('create', \App\Models\MaintenanceRecord::class)
+                <a href="{{ route('admin.maintenance-records.create', ['vehicle_id' => $vehicle->id, 'activity_type' => 'Cambio Gomme', 'back' => url()->full()]) }}"
+                    class="veh-btn-add" title="{{ __('Registra cambio gomme') }}" aria-label="{{ __('Registra cambio gomme') }}"><i
+                        class="fa-solid fa-arrows-rotate"></i></a>
+            @endcan
+            @can('create', \App\Models\Tire::class)
+                <a href="{{ route('admin.tires.create', ['vehicle_id' => $vehicle->id, 'back' => url()->full()]) }}"
+                    class="veh-btn-add" title="{{ __('Nuovo set di gomme') }}" aria-label="{{ __('Nuovo set di gomme') }}"><i class="fa-solid fa-plus"></i></a>
+            @endcan
         </div>
     </div>
     <div class="body">

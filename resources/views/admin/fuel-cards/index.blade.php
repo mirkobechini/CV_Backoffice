@@ -18,9 +18,11 @@
                 <a href="{{ route('admin.csv.export', 'fuel-cards') }}" class="btn" title="{{ __('Scarica CSV') }}">
                     <i class="fa-solid fa-download"></i> CSV
                 </a>
-                <a href="{{ route('admin.fuel-cards.create') }}" class="btn primary">
-                    <i class="fa-solid fa-plus"></i> {{ __('Nuova tessera') }}
-                </a>
+                @can('create', \App\Models\FuelCard::class)
+                    <a href="{{ route('admin.fuel-cards.create') }}" class="btn primary">
+                        <i class="fa-solid fa-plus"></i> {{ __('Nuova tessera') }}
+                    </a>
+                @endcan
             </div>
         </div>
 

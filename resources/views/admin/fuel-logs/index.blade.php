@@ -20,9 +20,11 @@
                 </a>
                 {{-- Nascosto <768px: duplica il FAB "+" già nella bottom nav
                 (restyle "Saru", ADR §19). --}}
-                <a href="{{ route('admin.fuel-logs.create') }}" class="btn primary page-header-quick-add">
-                    <i class="fa-solid fa-plus"></i> {{ __('Nuovo rifornimento') }}
-                </a>
+                @can('create', \App\Models\FuelLog::class)
+                    <a href="{{ route('admin.fuel-logs.create') }}" class="btn primary page-header-quick-add">
+                        <i class="fa-solid fa-plus"></i> {{ __('Nuovo rifornimento') }}
+                    </a>
+                @endcan
             </div>
         </div>
 

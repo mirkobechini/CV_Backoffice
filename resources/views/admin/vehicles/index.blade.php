@@ -63,9 +63,11 @@
             </div>
             {{-- Nascosto <768px: duplica il FAB "+" già nella bottom nav (restyle
             "Saru", ADR §19). --}}
-            <a href="{{ route('admin.vehicles.create') }}" class="btn primary page-header-quick-add">
-                <i class="fa-solid fa-plus"></i> {{ __('Nuovo veicolo') }}
-            </a>
+            @can('create', \App\Models\Vehicle::class)
+                <a href="{{ route('admin.vehicles.create') }}" class="btn primary page-header-quick-add">
+                    <i class="fa-solid fa-plus"></i> {{ __('Nuovo veicolo') }}
+                </a>
+            @endcan
         </div>
     </div>
 

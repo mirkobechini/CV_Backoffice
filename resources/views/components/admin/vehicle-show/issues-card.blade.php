@@ -10,8 +10,10 @@
                 <span class="count c-amber">{{ $vehicle->issues->where('status', 'in_progress')->count() }}</span>
             @endif
         </h3>
-        <a href="{{ route('admin.issues.create', ['vehicle_id' => $vehicle->id, 'back' => url()->full()]) }}"
-            class="veh-btn-add" title="{{ __('Nuovo guasto') }}" aria-label="{{ __('Nuovo guasto') }}"><i class="fa-solid fa-plus"></i></a>
+        @can('create', \App\Models\Issue::class)
+            <a href="{{ route('admin.issues.create', ['vehicle_id' => $vehicle->id, 'back' => url()->full()]) }}"
+                class="veh-btn-add" title="{{ __('Nuovo guasto') }}" aria-label="{{ __('Nuovo guasto') }}"><i class="fa-solid fa-plus"></i></a>
+        @endcan
     </div>
     <div class="body">
         @php

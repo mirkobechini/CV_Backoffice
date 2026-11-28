@@ -38,9 +38,11 @@
                                 class="fa-solid fa-xmark"></i></a>
                     @endif
                 </form>
-                <a href="{{ route('admin.equipment-maintenance-records.create') }}" class="btn primary">
-                    <i class="fa-solid fa-plus"></i> {{ __('Nuovo appuntamento') }}
-                </a>
+                @can('create', \App\Models\EquipmentMaintenanceRecord::class)
+                    <a href="{{ route('admin.equipment-maintenance-records.create') }}" class="btn primary">
+                        <i class="fa-solid fa-plus"></i> {{ __('Nuovo appuntamento') }}
+                    </a>
+                @endcan
             </div>
         </div>
 

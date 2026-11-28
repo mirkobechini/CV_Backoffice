@@ -14,14 +14,18 @@
         <a href="{{ request('back', route('admin.vehicle-types.index')) }}" class="btn ghost">
             <i class="fa-solid fa-arrow-left"></i> {{ __('Torna') }}
         </a>
-        <a href="{{ route('admin.vehicle-types.edit', ['vehicleType' => $vehicleType->id, 'back' => url()->full()]) }}"
-            class="btn primary">
-            <i class="fa-solid fa-pen"></i> {{ __('Modifica') }}
-        </a>
-        <button type="button" class="btn danger" data-bs-toggle="modal"
-            data-bs-target="#confirmDeleteModal-{{ $vehicleType->id }}">
-            <i class="fa-solid fa-trash"></i> {{ __('Elimina') }}
-        </button>
+        @can('update', $vehicleType)
+            <a href="{{ route('admin.vehicle-types.edit', ['vehicleType' => $vehicleType->id, 'back' => url()->full()]) }}"
+                class="btn primary">
+                <i class="fa-solid fa-pen"></i> {{ __('Modifica') }}
+            </a>
+        @endcan
+        @can('delete', $vehicleType)
+            <button type="button" class="btn danger" data-bs-toggle="modal"
+                data-bs-target="#confirmDeleteModal-{{ $vehicleType->id }}">
+                <i class="fa-solid fa-trash"></i> {{ __('Elimina') }}
+            </button>
+        @endcan
     </div>
 
     <div class="dl-header">

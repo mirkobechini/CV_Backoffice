@@ -11,10 +11,12 @@
 @section('detail-topbar-title', $vehicle->internal_code.' · '.($vehicle->carModel?->name ?? ''))
 @section('detail-topbar-back-url', request('back', route('admin.vehicles.index')))
 @section('detail-topbar-actions')
-    <a href="{{ route('admin.vehicles.edit', $vehicle->id) }}" title="{{ __('Modifica') }}"
-        aria-label="{{ __('Modifica') }}">
-        <i class="fa-solid fa-pen"></i>
-    </a>
+    @can('update', $vehicle)
+        <a href="{{ route('admin.vehicles.edit', $vehicle->id) }}" title="{{ __('Modifica') }}"
+            aria-label="{{ __('Modifica') }}">
+            <i class="fa-solid fa-pen"></i>
+        </a>
+    @endcan
     <div class="dropdown topbar-detail-kebab">
         <button type="button" data-bs-toggle="dropdown" data-bs-auto-close="true" aria-expanded="false"
             aria-label="{{ __('Altre azioni') }}">
@@ -43,9 +45,11 @@
             target="_blank" title="{{ __('Etichetta QR da stampare e attaccare sul mezzo') }}">
             <i class="fa-solid fa-qrcode"></i> QR
         </a>
-        <a href="{{ route('admin.vehicles.edit', $vehicle->id) }}" class="btn primary page-actions-extra">
-            <i class="fa-solid fa-pen"></i> {{ __('Modifica') }}
-        </a>
+        @can('update', $vehicle)
+            <a href="{{ route('admin.vehicles.edit', $vehicle->id) }}" class="btn primary page-actions-extra">
+                <i class="fa-solid fa-pen"></i> {{ __('Modifica') }}
+            </a>
+        @endcan
     </div>
 
     <x-admin.vehicle-show.timing-belt-prompt :vehicle="$vehicle" />

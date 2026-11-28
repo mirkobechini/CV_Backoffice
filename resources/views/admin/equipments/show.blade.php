@@ -17,26 +17,34 @@
         <a href="{{ request('back', route('admin.equipments.index')) }}" class="btn ghost">
             <i class="fa-solid fa-arrow-left"></i> {{ __('Torna') }}
         </a>
-        <a href="{{ route('admin.equipment-issues.create', ['equipment_id' => $equipment->id, 'back' => url()->full()]) }}"
-            class="btn">
-            <i class="fa-solid fa-triangle-exclamation"></i> {{ __('Segnala guasto') }}
-        </a>
-        <a href="{{ route('admin.equipment-maintenance-records.create', ['equipment_id' => $equipment->id, 'back' => url()->full()]) }}"
-            class="btn">
-            <i class="fa-solid fa-calendar-check"></i> {{ __('Nuovo appuntamento') }}
-        </a>
+        @can('create', \App\Models\EquipmentIssue::class)
+            <a href="{{ route('admin.equipment-issues.create', ['equipment_id' => $equipment->id, 'back' => url()->full()]) }}"
+                class="btn">
+                <i class="fa-solid fa-triangle-exclamation"></i> {{ __('Segnala guasto') }}
+            </a>
+        @endcan
+        @can('create', \App\Models\EquipmentMaintenanceRecord::class)
+            <a href="{{ route('admin.equipment-maintenance-records.create', ['equipment_id' => $equipment->id, 'back' => url()->full()]) }}"
+                class="btn">
+                <i class="fa-solid fa-calendar-check"></i> {{ __('Nuovo appuntamento') }}
+            </a>
+        @endcan
         <a href="{{ route('admin.equipments.qr-label', $equipment->id) }}" class="btn" target="_blank"
             title="{{ __('Etichetta QR da stampare e attaccare sull\'attrezzatura') }}">
             <i class="fa-solid fa-qrcode"></i> QR
         </a>
-        <a href="{{ route('admin.equipments.edit', ['equipment' => $equipment->id, 'back' => url()->full()]) }}"
-            class="btn primary">
-            <i class="fa-solid fa-pen"></i> {{ __('Modifica') }}
-        </a>
-        <button type="button" class="btn danger" data-bs-toggle="modal"
-            data-bs-target="#confirmDeleteModal-{{ $equipment->id }}">
-            <i class="fa-solid fa-trash"></i> {{ __('Elimina') }}
-        </button>
+        @can('update', $equipment)
+            <a href="{{ route('admin.equipments.edit', ['equipment' => $equipment->id, 'back' => url()->full()]) }}"
+                class="btn primary">
+                <i class="fa-solid fa-pen"></i> {{ __('Modifica') }}
+            </a>
+        @endcan
+        @can('delete', $equipment)
+            <button type="button" class="btn danger" data-bs-toggle="modal"
+                data-bs-target="#confirmDeleteModal-{{ $equipment->id }}">
+                <i class="fa-solid fa-trash"></i> {{ __('Elimina') }}
+            </button>
+        @endcan
     </div>
 
     <div class="dl-header">

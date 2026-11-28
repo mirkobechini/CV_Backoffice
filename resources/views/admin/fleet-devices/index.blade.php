@@ -18,9 +18,11 @@
                 <a href="{{ route('admin.csv.export', 'fleet-devices') }}" class="btn" title="{{ __('Scarica CSV') }}">
                     <i class="fa-solid fa-download"></i> CSV
                 </a>
-                <a href="{{ route('admin.fleet-devices.create') }}" class="btn primary">
-                    <i class="fa-solid fa-plus"></i> {{ __('Nuovo dispositivo') }}
-                </a>
+                @can('create', \App\Models\FleetDevice::class)
+                    <a href="{{ route('admin.fleet-devices.create') }}" class="btn primary">
+                        <i class="fa-solid fa-plus"></i> {{ __('Nuovo dispositivo') }}
+                    </a>
+                @endcan
             </div>
         </div>
 
