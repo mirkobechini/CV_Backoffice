@@ -4,6 +4,10 @@ Tutte le modifiche significative a questo progetto saranno documentate in questo
 
 ## [Unreleased]
 
+### Changed
+
+- Un membro semplice (non capo/sottocapo) ora vede in sidebar/dashboard solo Veicoli e Attrezzature: nascoste le voci/card di gestione e reportistica (Scadenze, Registro Attività, Impostazioni, Report, Km, Lavaggi, Officine, Tipi, ecc.). Dentro la scheda di un veicolo vede solo i guasti aperti e i pneumatici montati, non lo storico; stesso filtro "solo aperti" per i guasti attrezzature (segnalato da Mirko 2026-11-28).
+
 ### Added
 
 - Il capo può ora eliminare definitivamente l'account di un membro/sottocapo (non solo rimuoverlo dal gruppo) quando questo è il suo unico gruppo — prima non esisteva alcuna funzione per farlo, nonostante il messaggio di blocco di "Rimuovi dal gruppo" lo suggerisse da tempo (segnalato da Mirko 2026-11-28).

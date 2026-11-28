@@ -57,6 +57,15 @@ class EquipmentIssueController extends Controller
             $issuesQuery->where('status', $statusFilter);
         }
 
+        // Un membro semplice vede solo i guasti aperti/in lavorazione, non
+        // lo storico di quelli risolti (segnalato da Mirko 2026-11-28):
+        // non è un filtro di default modificabile, lo status_filter sopra
+        // resta utilizzabile solo per scegliere tra "aperto"/"in
+        // lavorazione", mai "chiuso"/"tutti".
+        if (! auth()->user()->isManager()) {
+            $issuesQuery->where('status', '!=', 'closed');
+        }
+
         $issues = $this->applySorting(
             $issuesQuery,
             $sortBy,

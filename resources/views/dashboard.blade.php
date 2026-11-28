@@ -12,6 +12,11 @@
     $firstName = explode(' ', trim(auth()->user()->name))[0] ?? auth()->user()->name;
 
     $attentionCount = $expiredDeadlines->count() + $staleVehiclesCount;
+    // Un membro semplice vede solo le card di Veicoli/Attrezzature (guasti
+    // aperti veicolo+attrezzatura, completezza equipaggiamento): il resto
+    // (scadenze, lavaggi, in officina, cambio gomme stagionale) è
+    // gestione/reportistica non sua (segnalato da Mirko 2026-11-28).
+    $isManager = auth()->user()?->isManager();
 @endphp
 
 @section('content')
@@ -114,24 +119,31 @@
         <div class="dash-col">
             <x-dashboard.open-issues-card :open-issues="$openIssues" />
             <x-dashboard.open-equipment-issues-card :open-equipment-issues="$openEquipmentIssues" />
-            <x-dashboard.upcoming-deadlines-card :upcoming-deadlines="$upcomingDeadlines" />
-            <x-dashboard.expired-deadlines-card :expired-deadlines="$expiredDeadlines" />
+            @if ($isManager)
+                <x-dashboard.upcoming-deadlines-card :upcoming-deadlines="$upcomingDeadlines" />
+                <x-dashboard.expired-deadlines-card :expired-deadlines="$expiredDeadlines" />
+            @endif
         </div>
-        <div class="dash-col">
-            <x-dashboard.upcoming-appointments-card :upcoming-appointments="$upcomingAppointments" />
-            <x-dashboard.upcoming-equipment-appointments-card
-                :upcoming-equipment-appointments="$upcomingEquipmentAppointments" />
-            <x-dashboard.in-workshop-card :in-workshop-records="$inWorkshopRecords" />
-            <x-dashboard.expiring-equipment-card :expiring-equipment="$expiringEquipment" />
-        </div>
+        @if ($isManager)
+            <div class="dash-col">
+                <x-dashboard.upcoming-appointments-card :upcoming-appointments="$upcomingAppointments" />
+                <x-dashboard.upcoming-equipment-appointments-card
+                    :upcoming-equipment-appointments="$upcomingEquipmentAppointments" />
+                <x-dashboard.in-workshop-card :in-workshop-records="$inWorkshopRecords" />
+                <x-dashboard.expiring-equipment-card :expiring-equipment="$expiringEquipment" />
+            </div>
+        @endif
         <div class="dash-col">
             <x-dashboard.equipment-completeness-card :total-vehicles="$totalVehicles"
                 :incomplete-vehicles="$incompleteVehicles" />
-            <x-dashboard.tire-season-card :tire-season-expected="$tireSeasonExpected"
-                :tire-season-next-switch="$tireSeasonNextSwitch" :tire-season-compliant-count="$tireSeasonCompliantCount"
-                :tire-season-pending="$tireSeasonPending" :tire-season-overdue="$tireSeasonOverdue" />
-            <x-dashboard.car-wash-card :car-wash-total="$carWashTotal" :car-wash-washed-count="$carWashWashedCount"
-                :car-wash-missing-vehicles="$carWashMissingVehicles" :car-wash-records="$carWashRecords" />
+            @if ($isManager)
+                <x-dashboard.tire-season-card :tire-season-expected="$tireSeasonExpected"
+                    :tire-season-next-switch="$tireSeasonNextSwitch"
+                    :tire-season-compliant-count="$tireSeasonCompliantCount"
+                    :tire-season-pending="$tireSeasonPending" :tire-season-overdue="$tireSeasonOverdue" />
+                <x-dashboard.car-wash-card :car-wash-total="$carWashTotal" :car-wash-washed-count="$carWashWashedCount"
+                    :car-wash-missing-vehicles="$carWashMissingVehicles" :car-wash-records="$carWashRecords" />
+            @endif
         </div>
     </div>
 @endsection
