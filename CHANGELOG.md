@@ -4,6 +4,10 @@ Tutte le modifiche significative a questo progetto saranno documentate in questo
 
 ## [Unreleased]
 
+### Added
+
+- Il capo può ora eliminare definitivamente l'account di un membro/sottocapo (non solo rimuoverlo dal gruppo) quando questo è il suo unico gruppo — prima non esisteva alcuna funzione per farlo, nonostante il messaggio di blocco di "Rimuovi dal gruppo" lo suggerisse da tempo (segnalato da Mirko 2026-11-28).
+
 ### Changed
 
 - Email di notifica (`app:generate-notifications --email`): un solo messaggio riepilogativo per utente per ogni esecuzione, invece di un'email separata per evento, stesso principio già applicato a Telegram. Layout aggiornato con tema arancione coerente col resto dell'app e icona per tipo come il campanello in-app (segnalato da Mirko 2026-11-28, issue-711).

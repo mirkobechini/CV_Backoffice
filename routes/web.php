@@ -158,6 +158,7 @@ Route::middleware(['auth', 'verified', 'throttle:admin-mutations'])
         // già esistenti vive interamente nella pagina del gruppo.
         Route::get('groups/{group}/users/create', [UserController::class, 'create'])->name('groups.users.create');
         Route::post('groups/{group}/users', [UserController::class, 'store'])->name('groups.users.store');
+        Route::delete('groups/{group}/users/{user}', [UserController::class, 'destroy'])->name('groups.users.destroy');
         // Niente create/store/destroy qui: un gruppo si crea o si elimina
         // solo da /superadmin (vedi ADR §16), altrimenti il sistema di
         // licenze è bypassabile da chiunque abbia un account.

@@ -77,4 +77,19 @@ class GroupPolicy
             ? Response::allow()
             : Response::deny('Solo il capo può rimuovere membri.');
     }
+
+    /**
+     * Elimina DEFINITIVAMENTE l'account di un membro/sottocapo, non solo la
+     * sua appartenenza a questo gruppo — il complemento di removeMember()
+     * per il caso che quella bloccava: un utente il cui unico gruppo è
+     * questo (audit UX 2026-11-28, issue-690/707 lo citavano come workaround
+     * mai costruito). Resta capo-only come removeMember(): è un'azione più
+     * distruttiva, non meno.
+     */
+    public function deleteUser(User $user, Group $group): Response
+    {
+        return $user->roleIn($group) === Group::ROLE_CAPO
+            ? Response::allow()
+            : Response::deny('Solo il capo può eliminare un account.');
+    }
 }

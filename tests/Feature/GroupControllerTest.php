@@ -290,6 +290,84 @@ class GroupControllerTest extends TestCase
         $response->assertForbidden();
     }
 
+    public function test_capo_can_delete_user_whose_only_group_is_this_one(): void
+    {
+        // Complemento di test_capo_can_remove_member(): lì il membro aveva
+        // un altro gruppo, qui è l'unico — removeMember() lo avrebbe
+        // bloccato (audit sicurezza 2026-10-09), ma l'eliminazione
+        // dell'intero account resta permessa proprio perché non lo
+        // lascia senza gruppo: lo elimina del tutto (issue-713 follow-up,
+        // 2026-11-28).
+        $capo = User::factory()->create();
+        $member = User::factory()->create();
+        $group = Group::create(['name' => 'Gruppo A', 'invite_code' => 'AAAA1111']);
+        $group->addUser($capo, Group::ROLE_CAPO);
+        $group->addUser($member, Group::ROLE_MEMBER);
+
+        $response = $this->actingAs($capo)->delete(route('admin.groups.users.destroy', [$group, $member]));
+
+        $response->assertRedirect();
+        $this->assertDatabaseMissing('users', ['id' => $member->id]);
+        $this->assertDatabaseMissing('group_user', ['user_id' => $member->id]);
+    }
+
+    public function test_cannot_delete_user_belonging_to_other_groups_too(): void
+    {
+        $capo = User::factory()->create();
+        $member = User::factory()->create();
+        $group = Group::create(['name' => 'Gruppo A', 'invite_code' => 'AAAA1111']);
+        $group->addUser($capo, Group::ROLE_CAPO);
+        $group->addUser($member, Group::ROLE_MEMBER);
+        $otherGroup = Group::create(['name' => 'Gruppo B', 'invite_code' => 'BBBB2222']);
+        $otherGroup->addUser($member, Group::ROLE_MEMBER);
+
+        $response = $this->actingAs($capo)->delete(route('admin.groups.users.destroy', [$group, $member]));
+
+        $response->assertForbidden();
+        $this->assertDatabaseHas('users', ['id' => $member->id]);
+    }
+
+    public function test_cannot_delete_capo_account(): void
+    {
+        $capo = User::factory()->create();
+        $group = Group::create(['name' => 'Gruppo A', 'invite_code' => 'AAAA1111']);
+        $group->addUser($capo, Group::ROLE_CAPO);
+
+        $response = $this->actingAs($capo)->delete(route('admin.groups.users.destroy', [$group, $capo]));
+
+        $response->assertForbidden();
+        $this->assertDatabaseHas('users', ['id' => $capo->id]);
+    }
+
+    public function test_member_cannot_delete_another_user(): void
+    {
+        $capo = User::factory()->create();
+        $member = User::factory()->create();
+        $target = User::factory()->create();
+        $group = Group::create(['name' => 'Gruppo A', 'invite_code' => 'AAAA1111']);
+        $group->addUser($capo, Group::ROLE_CAPO);
+        $group->addUser($member, Group::ROLE_MEMBER);
+        $group->addUser($target, Group::ROLE_MEMBER);
+
+        $response = $this->actingAs($member)->delete(route('admin.groups.users.destroy', [$group, $target]));
+
+        $response->assertForbidden();
+        $this->assertDatabaseHas('users', ['id' => $target->id]);
+    }
+
+    public function test_cannot_delete_user_not_in_group(): void
+    {
+        $capo = User::factory()->create();
+        $outsider = User::factory()->create();
+        $group = Group::create(['name' => 'Gruppo A', 'invite_code' => 'AAAA1111']);
+        $group->addUser($capo, Group::ROLE_CAPO);
+
+        $response = $this->actingAs($capo)->delete(route('admin.groups.users.destroy', [$group, $outsider]));
+
+        $response->assertNotFound();
+        $this->assertDatabaseHas('users', ['id' => $outsider->id]);
+    }
+
     public function test_user_cannot_access_other_group(): void
     {
         $user = User::factory()->create();
