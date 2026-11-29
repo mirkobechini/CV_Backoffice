@@ -28,14 +28,18 @@
         <a href="{{ request('back', route('admin.providers.index')) }}" class="btn ghost">
             <i class="fa-solid fa-arrow-left"></i> {{ __('Torna') }}
         </a>
-        <a href="{{ route('admin.providers.edit', ['provider' => $provider->id, 'back' => url()->full()]) }}"
-            class="btn primary">
-            <i class="fa-solid fa-pen"></i> {{ __('Modifica') }}
-        </a>
-        <button type="button" class="btn danger" data-bs-toggle="modal"
-            data-bs-target="#confirmDeleteModal-{{ $provider->id }}">
-            <i class="fa-solid fa-trash"></i> {{ __('Elimina') }}
-        </button>
+        @can('update', $provider)
+            <a href="{{ route('admin.providers.edit', ['provider' => $provider->id, 'back' => url()->full()]) }}"
+                class="btn primary">
+                <i class="fa-solid fa-pen"></i> {{ __('Modifica') }}
+            </a>
+        @endcan
+        @can('delete', $provider)
+            <button type="button" class="btn danger" data-bs-toggle="modal"
+                data-bs-target="#confirmDeleteModal-{{ $provider->id }}">
+                <i class="fa-solid fa-trash"></i> {{ __('Elimina') }}
+            </button>
+        @endcan
     </div>
 
     <div class="dl-header">

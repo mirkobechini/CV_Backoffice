@@ -57,13 +57,25 @@
                         @if ($isCapo)
                             <td>
                                 @if ($member->pivot->role !== 'capo')
-                                    <form method="POST"
-                                        action="{{ route('admin.groups.remove-member', [$group, $member]) }}"
-                                        onsubmit="return confirm('{{ __('Rimuovere questo membro?') }}');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn danger sm">{{ __('Rimuovi') }}</button>
-                                    </form>
+                                    <div style="display:flex; gap:6px;">
+                                        @if ($member->groups_count > 1)
+                                            <form method="POST"
+                                                action="{{ route('admin.groups.remove-member', [$group, $member]) }}"
+                                                onsubmit="return confirm('{{ __('Rimuovere questo membro dal gruppo?') }}');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn danger sm">{{ __('Rimuovi dal gruppo') }}</button>
+                                            </form>
+                                        @else
+                                            <form method="POST"
+                                                action="{{ route('admin.groups.users.destroy', [$group, $member]) }}"
+                                                onsubmit="return confirm('{{ __('Eliminare DEFINITIVAMENTE l\'account di questo utente? Non può essere annullato.') }}');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn danger sm">{{ __('Elimina account') }}</button>
+                                            </form>
+                                        @endif
+                                    </div>
                                 @endif
                             </td>
                         @endif

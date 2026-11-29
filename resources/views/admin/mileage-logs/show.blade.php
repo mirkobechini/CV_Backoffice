@@ -14,14 +14,18 @@
         <a href="{{ request('back', route('admin.mileage-logs.index')) }}" class="btn ghost">
             <i class="fa-solid fa-arrow-left"></i> {{ __('Torna') }}
         </a>
-        <a href="{{ route('admin.mileage-logs.edit', ['mileageLog' => $mileageLog->id, 'back' => url()->full()]) }}"
-            class="btn primary">
-            <i class="fa-solid fa-pen"></i> {{ __('Modifica') }}
-        </a>
-        <button type="button" class="btn danger" data-bs-toggle="modal"
-            data-bs-target="#confirmDeleteModal-{{ $mileageLog->id }}">
-            <i class="fa-solid fa-trash"></i> {{ __('Elimina') }}
-        </button>
+        @can('update', $mileageLog)
+            <a href="{{ route('admin.mileage-logs.edit', ['mileageLog' => $mileageLog->id, 'back' => url()->full()]) }}"
+                class="btn primary">
+                <i class="fa-solid fa-pen"></i> {{ __('Modifica') }}
+            </a>
+        @endcan
+        @can('delete', $mileageLog)
+            <button type="button" class="btn danger" data-bs-toggle="modal"
+                data-bs-target="#confirmDeleteModal-{{ $mileageLog->id }}">
+                <i class="fa-solid fa-trash"></i> {{ __('Elimina') }}
+            </button>
+        @endcan
     </div>
 
     <div class="dl-header">

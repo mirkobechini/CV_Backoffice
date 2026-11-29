@@ -11,10 +11,12 @@
 @section('detail-topbar-title', $vehicle->internal_code.' · '.($vehicle->carModel?->name ?? ''))
 @section('detail-topbar-back-url', request('back', route('admin.vehicles.index')))
 @section('detail-topbar-actions')
-    <a href="{{ route('admin.vehicles.edit', $vehicle->id) }}" title="{{ __('Modifica') }}"
-        aria-label="{{ __('Modifica') }}">
-        <i class="fa-solid fa-pen"></i>
-    </a>
+    @can('update', $vehicle)
+        <a href="{{ route('admin.vehicles.edit', $vehicle->id) }}" title="{{ __('Modifica') }}"
+            aria-label="{{ __('Modifica') }}">
+            <i class="fa-solid fa-pen"></i>
+        </a>
+    @endcan
     <div class="dropdown topbar-detail-kebab">
         <button type="button" data-bs-toggle="dropdown" data-bs-auto-close="true" aria-expanded="false"
             aria-label="{{ __('Altre azioni') }}">
@@ -43,14 +45,20 @@
             target="_blank" title="{{ __('Etichetta QR da stampare e attaccare sul mezzo') }}">
             <i class="fa-solid fa-qrcode"></i> QR
         </a>
-        <a href="{{ route('admin.vehicles.edit', $vehicle->id) }}" class="btn primary page-actions-extra">
-            <i class="fa-solid fa-pen"></i> {{ __('Modifica') }}
-        </a>
+        @can('update', $vehicle)
+            <a href="{{ route('admin.vehicles.edit', $vehicle->id) }}" class="btn primary page-actions-extra">
+                <i class="fa-solid fa-pen"></i> {{ __('Modifica') }}
+            </a>
+        @endcan
     </div>
 
     <x-admin.vehicle-show.timing-belt-prompt :vehicle="$vehicle" />
 
     @php
+        // Un membro semplice non vede scadenze/storico su questa pagina
+        // (segnalato da Mirko 2026-11-28): sono gestione, non qualcosa
+        // che gli serve per operare sul veicolo del giorno per giorno.
+        $isManager = auth()->user()?->isManager();
         $revisione = $deadlines->get($deadlinesTypes['revisione']);
         $ossigeno = $deadlines->get($deadlinesTypes['ossigeno']);
         $tagliando = $deadlines->get($deadlinesTypes['tagliando']);
@@ -121,15 +129,17 @@
                     data-bs-target="#veh-tab-panoramica" type="button" role="tab" aria-controls="veh-tab-panoramica"
                     aria-selected="true">{{ __('Panoramica') }}</button>
             </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" id="veh-tab-scadenze-btn" data-bs-toggle="tab"
-                    data-bs-target="#veh-tab-scadenze" type="button" role="tab" aria-controls="veh-tab-scadenze"
-                    aria-selected="false">{{ __('Scadenze') }}
-                    @if ($activeDeadlines->isNotEmpty())
-                        <span class="nav-link-count {{ $deadlinesCountColor }}">· {{ $activeDeadlines->count() }}</span>
-                    @endif
-                </button>
-            </li>
+            @if ($isManager)
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="veh-tab-scadenze-btn" data-bs-toggle="tab"
+                        data-bs-target="#veh-tab-scadenze" type="button" role="tab" aria-controls="veh-tab-scadenze"
+                        aria-selected="false">{{ __('Scadenze') }}
+                        @if ($activeDeadlines->isNotEmpty())
+                            <span class="nav-link-count {{ $deadlinesCountColor }}">· {{ $activeDeadlines->count() }}</span>
+                        @endif
+                    </button>
+                </li>
+            @endif
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="veh-tab-manutenzioni-btn" data-bs-toggle="tab"
                     data-bs-target="#veh-tab-manutenzioni" type="button" role="tab" aria-controls="veh-tab-manutenzioni"
@@ -149,11 +159,13 @@
                     data-bs-target="#veh-tab-attrezzatura" type="button" role="tab" aria-controls="veh-tab-attrezzatura"
                     aria-selected="false">{{ __('Attrezzatura') }}</button>
             </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" id="veh-tab-storico-btn" data-bs-toggle="tab"
-                    data-bs-target="#veh-tab-storico" type="button" role="tab" aria-controls="veh-tab-storico"
-                    aria-selected="false">{{ __('Storico') }}</button>
-            </li>
+            @if ($isManager)
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="veh-tab-storico-btn" data-bs-toggle="tab"
+                        data-bs-target="#veh-tab-storico" type="button" role="tab" aria-controls="veh-tab-storico"
+                        aria-selected="false">{{ __('Storico') }}</button>
+                </li>
+            @endif
         </ul>
 
         <div class="tab-content veh-tab-content">
@@ -161,7 +173,9 @@
                 aria-labelledby="veh-tab-panoramica-btn">
                 <div class="veh-grid veh-grid-2col">
                     <x-admin.vehicle-show.registry-card :vehicle="$vehicle" />
-                    <x-admin.vehicle-show.deadlines-active-card :vehicle="$vehicle" :active-deadlines="$activeDeadlines" />
+                    @if ($isManager)
+                        <x-admin.vehicle-show.deadlines-active-card :vehicle="$vehicle" :active-deadlines="$activeDeadlines" />
+                    @endif
                     <x-admin.vehicle-show.tech-specs-card :vehicle="$vehicle" />
                     <x-admin.vehicle-show.tires-summary-card :vehicle="$vehicle" />
                     <x-admin.vehicle-show.documents-card :vehicle="$vehicle" />
@@ -170,12 +184,14 @@
                 </div>
             </div>
 
-            <div class="tab-pane fade" id="veh-tab-scadenze" role="tabpanel" aria-labelledby="veh-tab-scadenze-btn">
-                <div class="veh-grid veh-grid-2col">
-                    <x-admin.vehicle-show.deadlines-active-card :vehicle="$vehicle" :active-deadlines="$activeDeadlines" />
-                    <x-admin.vehicle-show.deadlines-status-card :deadlines="$deadlines" />
+            @if ($isManager)
+                <div class="tab-pane fade" id="veh-tab-scadenze" role="tabpanel" aria-labelledby="veh-tab-scadenze-btn">
+                    <div class="veh-grid veh-grid-2col">
+                        <x-admin.vehicle-show.deadlines-active-card :vehicle="$vehicle" :active-deadlines="$activeDeadlines" />
+                        <x-admin.vehicle-show.deadlines-status-card :deadlines="$deadlines" />
+                    </div>
                 </div>
-            </div>
+            @endif
 
             <div class="tab-pane fade" id="veh-tab-manutenzioni" role="tabpanel"
                 aria-labelledby="veh-tab-manutenzioni-btn">
@@ -193,10 +209,12 @@
                     :missing-equipment="$missingEquipment" />
             </div>
 
-            <div class="tab-pane fade" id="veh-tab-storico" role="tabpanel" aria-labelledby="veh-tab-storico-btn">
-                <x-admin.vehicle-show.deadlines-history-card :vehicle="$vehicle" />
-                <x-admin.vehicle-show.tire-changes-history-card :tire-changes="$vehicle->tireChanges" />
-            </div>
+            @if ($isManager)
+                <div class="tab-pane fade" id="veh-tab-storico" role="tabpanel" aria-labelledby="veh-tab-storico-btn">
+                    <x-admin.vehicle-show.deadlines-history-card :vehicle="$vehicle" />
+                    <x-admin.vehicle-show.tire-changes-history-card :tire-changes="$vehicle->tireChanges" />
+                </div>
+            @endif
         </div>
     </div>
 

@@ -43,7 +43,11 @@ class GroupController extends Controller
     {
         $this->authorize('view', $group);
 
-        $group->load(['users', 'vehicles']);
+        // withCount('groups') sui membri: distingue in vista chi può solo
+        // essere rimosso dal gruppo (appartiene anche ad altri) da chi può
+        // essere eliminato definitivamente (questo è il suo unico gruppo) —
+        // vedi UserController::destroy().
+        $group->load(['users' => fn ($q) => $q->withCount('groups'), 'vehicles']);
 
         $user = $this->currentUser();
         $canSeeSettings = $group->userCanManageInvites($user) || $group->userCanSeeTireSeason($user);

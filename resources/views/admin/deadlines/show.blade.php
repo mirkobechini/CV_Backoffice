@@ -49,20 +49,24 @@
         <a href="{{ request('back', route('admin.deadlines.index')) }}" class="btn ghost">
             <i class="fa-solid fa-arrow-left"></i> {{ __('Torna') }}
         </a>
-        @if ($canRenewWithoutAppointment)
-            <button type="button" class="btn primary" data-bs-toggle="modal"
-                data-bs-target="#renewDeadlineModal-{{ $deadline->id }}">
-                <i class="fa-solid fa-rotate"></i> {{ __('Rinnova adesso') }}
+        @can('update', $deadline)
+            @if ($canRenewWithoutAppointment)
+                <button type="button" class="btn primary" data-bs-toggle="modal"
+                    data-bs-target="#renewDeadlineModal-{{ $deadline->id }}">
+                    <i class="fa-solid fa-rotate"></i> {{ __('Rinnova adesso') }}
+                </button>
+            @endif
+            <a href="{{ route('admin.deadlines.edit', ['deadline' => $deadline->id, 'back' => url()->full()]) }}"
+                class="btn ghost">
+                <i class="fa-solid fa-pen"></i> {{ __('Modifica') }}
+            </a>
+        @endcan
+        @can('delete', $deadline)
+            <button type="button" class="btn danger" data-bs-toggle="modal"
+                data-bs-target="#confirmDeleteModal-{{ $deadline->id }}">
+                <i class="fa-solid fa-trash"></i> {{ __('Elimina') }}
             </button>
-        @endif
-        <a href="{{ route('admin.deadlines.edit', ['deadline' => $deadline->id, 'back' => url()->full()]) }}"
-            class="btn ghost">
-            <i class="fa-solid fa-pen"></i> {{ __('Modifica') }}
-        </a>
-        <button type="button" class="btn danger" data-bs-toggle="modal"
-            data-bs-target="#confirmDeleteModal-{{ $deadline->id }}">
-            <i class="fa-solid fa-trash"></i> {{ __('Elimina') }}
-        </button>
+        @endcan
     </div>
 
     @if ($canRenewWithoutAppointment)

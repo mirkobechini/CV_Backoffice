@@ -40,9 +40,11 @@
                                 class="fa-solid fa-xmark"></i></a>
                     @endif
                 </form>
-                <a href="{{ route('admin.equipment-issues.create') }}" class="btn primary">
-                    <i class="fa-solid fa-plus"></i> {{ __('Nuovo guasto') }}
-                </a>
+                @can('create', \App\Models\EquipmentIssue::class)
+                    <a href="{{ route('admin.equipment-issues.create') }}" class="btn primary">
+                        <i class="fa-solid fa-plus"></i> {{ __('Nuovo guasto') }}
+                    </a>
+                @endcan
             </div>
         </div>
 

@@ -3,50 +3,52 @@
 <div class="veh-card">
     <div class="head">
         <h3>{{ __('Equipaggiamento') }}</h3>
-        <div class="dropdown">
-            <button type="button" class="veh-btn-add" title="{{ __('Aggiungi attrezzatura') }}" aria-label="{{ __('Aggiungi attrezzatura') }}"
-                data-bs-toggle="dropdown" data-bs-auto-close="true" aria-expanded="false">
-                <i class="fa-solid fa-plus"></i>
-            </button>
-            <ul class="dropdown-menu dropdown-menu-end eq-assign-menu">
-                @forelse ($assignableEquipment as $candidate)
+        @can('update', $vehicle)
+            <div class="dropdown">
+                <button type="button" class="veh-btn-add" title="{{ __('Aggiungi attrezzatura') }}" aria-label="{{ __('Aggiungi attrezzatura') }}"
+                    data-bs-toggle="dropdown" data-bs-auto-close="true" aria-expanded="false">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end eq-assign-menu">
+                    @forelse ($assignableEquipment as $candidate)
+                        <li>
+                            <form method="POST" action="{{ route('admin.vehicles.equipment.assign', $vehicle) }}"
+                                class="eq-assign-form">
+                                @csrf
+                                <input type="hidden" name="equipment_id" value="{{ $candidate->id }}">
+                                <button type="submit" class="dropdown-item"
+                                    data-assigned="{{ $candidate->vehicle_id ? '1' : '0' }}"
+                                    data-assigned-to="{{ $candidate->vehicle->internal_code ?? '' }}">
+                                    {{ $candidate->equipmentType->name ?? $candidate->name }} ·
+                                    {{ $candidate->serial_number ?? 'N/A' }}
+                                    @if ($candidate->vehicle)
+                                        <span class="eq-assign-meta">— {{ __('su') }} {{ $candidate->vehicle->internal_code }}</span>
+                                    @else
+                                        <span class="eq-assign-meta">— {{ __('non assegnata') }}</span>
+                                    @endif
+                                </button>
+                            </form>
+                        </li>
+                    @empty
+                        <li><span class="dropdown-item-text eq-assign-empty">{{ __('Nessuna attrezzatura esistente da assegnare') }}</span></li>
+                    @endforelse
                     <li>
-                        <form method="POST" action="{{ route('admin.vehicles.equipment.assign', $vehicle) }}"
-                            class="eq-assign-form">
-                            @csrf
-                            <input type="hidden" name="equipment_id" value="{{ $candidate->id }}">
-                            <button type="submit" class="dropdown-item"
-                                data-assigned="{{ $candidate->vehicle_id ? '1' : '0' }}"
-                                data-assigned-to="{{ $candidate->vehicle->internal_code ?? '' }}">
-                                {{ $candidate->equipmentType->name ?? $candidate->name }} ·
-                                {{ $candidate->serial_number ?? 'N/A' }}
-                                @if ($candidate->vehicle)
-                                    <span class="eq-assign-meta">— {{ __('su') }} {{ $candidate->vehicle->internal_code }}</span>
-                                @else
-                                    <span class="eq-assign-meta">— {{ __('non assegnata') }}</span>
-                                @endif
-                            </button>
-                        </form>
+                        <hr class="dropdown-divider">
                     </li>
-                @empty
-                    <li><span class="dropdown-item-text eq-assign-empty">{{ __('Nessuna attrezzatura esistente da assegnare') }}</span></li>
-                @endforelse
-                <li>
-                    <hr class="dropdown-divider">
-                </li>
-                <li>
-                    <a class="dropdown-item" href="{{ route('admin.vehicles.equipment.scan', $vehicle) }}">
-                        <i class="fa-solid fa-qrcode"></i> {{ __('Scansiona QR') }}
-                    </a>
-                </li>
-                <li>
-                    <a class="dropdown-item"
-                        href="{{ route('admin.equipments.create', ['vehicle_id' => $vehicle->id, 'back' => url()->full()]) }}">
-                        <i class="fa-solid fa-plus"></i> {{ __('Nuova attrezzatura') }}
-                    </a>
-                </li>
-            </ul>
-        </div>
+                    <li>
+                        <a class="dropdown-item" href="{{ route('admin.vehicles.equipment.scan', $vehicle) }}">
+                            <i class="fa-solid fa-qrcode"></i> {{ __('Scansiona QR') }}
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item"
+                            href="{{ route('admin.equipments.create', ['vehicle_id' => $vehicle->id, 'back' => url()->full()]) }}">
+                            <i class="fa-solid fa-plus"></i> {{ __('Nuova attrezzatura') }}
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        @endcan
     </div>
     <div class="body">
         @if ($missingEquipment->isNotEmpty())
@@ -61,47 +63,49 @@
                         <div class="meta">{{ __('Presenti :available di :required richieste', ['available' => $availableQuantity, 'required' => $requiredQuantity]) }}</div>
                     </div>
                     <span class="exp c-red">{{ __('Mancante') }}</span>
-                    <div class="row-actions">
-                        <div class="dropdown">
-                            <button type="button" class="mini-btn" title="{{ __('Aggiungi') }}" aria-label="{{ __('Aggiungi') }}"
-                                data-bs-toggle="dropdown" data-bs-auto-close="true" aria-expanded="false">
-                                <i class="fa-solid fa-plus"></i>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end eq-assign-menu">
-                                @forelse ($matchingEquipment as $candidate)
+                    @can('update', $vehicle)
+                        <div class="row-actions">
+                            <div class="dropdown">
+                                <button type="button" class="mini-btn" title="{{ __('Aggiungi') }}" aria-label="{{ __('Aggiungi') }}"
+                                    data-bs-toggle="dropdown" data-bs-auto-close="true" aria-expanded="false">
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end eq-assign-menu">
+                                    @forelse ($matchingEquipment as $candidate)
+                                        <li>
+                                            <form method="POST"
+                                                action="{{ route('admin.vehicles.equipment.assign', $vehicle) }}"
+                                                class="eq-assign-form">
+                                                @csrf
+                                                <input type="hidden" name="equipment_id" value="{{ $candidate->id }}">
+                                                <button type="submit" class="dropdown-item"
+                                                    data-assigned="{{ $candidate->vehicle_id ? '1' : '0' }}"
+                                                    data-assigned-to="{{ $candidate->vehicle->internal_code ?? '' }}">
+                                                    {{ $candidate->serial_number ?? $candidate->name }}
+                                                    @if ($candidate->vehicle)
+                                                        <span class="eq-assign-meta">— {{ __('su') }} {{ $candidate->vehicle->internal_code }}</span>
+                                                    @else
+                                                        <span class="eq-assign-meta">— {{ __('non assegnata') }}</span>
+                                                    @endif
+                                                </button>
+                                            </form>
+                                        </li>
+                                    @empty
+                                        <li><span class="dropdown-item-text eq-assign-empty">{{ __('Nessuna attrezzatura esistente di questo tipo') }}</span></li>
+                                    @endforelse
                                     <li>
-                                        <form method="POST"
-                                            action="{{ route('admin.vehicles.equipment.assign', $vehicle) }}"
-                                            class="eq-assign-form">
-                                            @csrf
-                                            <input type="hidden" name="equipment_id" value="{{ $candidate->id }}">
-                                            <button type="submit" class="dropdown-item"
-                                                data-assigned="{{ $candidate->vehicle_id ? '1' : '0' }}"
-                                                data-assigned-to="{{ $candidate->vehicle->internal_code ?? '' }}">
-                                                {{ $candidate->serial_number ?? $candidate->name }}
-                                                @if ($candidate->vehicle)
-                                                    <span class="eq-assign-meta">— {{ __('su') }} {{ $candidate->vehicle->internal_code }}</span>
-                                                @else
-                                                    <span class="eq-assign-meta">— {{ __('non assegnata') }}</span>
-                                                @endif
-                                            </button>
-                                        </form>
+                                        <hr class="dropdown-divider">
                                     </li>
-                                @empty
-                                    <li><span class="dropdown-item-text eq-assign-empty">{{ __('Nessuna attrezzatura esistente di questo tipo') }}</span></li>
-                                @endforelse
-                                <li>
-                                    <hr class="dropdown-divider">
-                                </li>
-                                <li>
-                                    <a class="dropdown-item"
-                                        href="{{ route('admin.equipments.create', ['vehicle_id' => $vehicle->id, 'equipment_type_id' => $missingType->id, 'back' => url()->full()]) }}">
-                                        <i class="fa-solid fa-plus"></i> {{ __('Nuova attrezzatura') }}
-                                    </a>
-                                </li>
-                            </ul>
+                                    <li>
+                                        <a class="dropdown-item"
+                                            href="{{ route('admin.equipments.create', ['vehicle_id' => $vehicle->id, 'equipment_type_id' => $missingType->id, 'back' => url()->full()]) }}">
+                                            <i class="fa-solid fa-plus"></i> {{ __('Nuova attrezzatura') }}
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
-                    </div>
+                    @endcan
                 </div>
             @endforeach
         @endif

@@ -1,5 +1,19 @@
 @props(['type', 'object'])
 
+{{--
+    Senza questo controllo il markup della modale (incluso il form che
+    invia la DELETE) restava comunque nella pagina per chiunque, anche se
+    il bottone che la apre è già nascosto altrove — innocuo lato server
+    (la route resta comunque protetta da authorize('delete', ...)), ma
+    un membro semplice vedeva comunque "Elimina definitivamente" nel
+    sorgente della pagina (audit UX 2026-11-28).
+--}}
+@php
+    if ($object && ! auth()->user()?->can('delete', $object)) {
+        return;
+    }
+@endphp
+
 @php
     $normalizedType = strtolower($type);
     $resourceConfig = [

@@ -92,9 +92,11 @@
                         ? route('admin.maintenance-records.create', ['activity_type' => \App\Models\MaintenanceRecord::ACTIVITY_WASH, 'back' => url()->full()])
                         : route('admin.maintenance-records.create');
                 @endphp
-                <a href="{{ $createUrl }}" class="btn primary page-header-quick-add">
-                    <i class="fa-solid fa-plus"></i> {{ $isCarWashView ? __('Nuovo lavaggio') : __('Nuovo appuntamento') }}
-                </a>
+                @can('create', \App\Models\MaintenanceRecord::class)
+                    <a href="{{ $createUrl }}" class="btn primary page-header-quick-add">
+                        <i class="fa-solid fa-plus"></i> {{ $isCarWashView ? __('Nuovo lavaggio') : __('Nuovo appuntamento') }}
+                    </a>
+                @endcan
             </div>
         </div>
 

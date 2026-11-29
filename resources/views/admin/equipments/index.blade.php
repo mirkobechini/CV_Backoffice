@@ -68,9 +68,11 @@
                 <a href="{{ route('admin.csv.export', 'equipments') }}" class="btn" title="{{ __('Scarica CSV') }}">
                     <i class="fa-solid fa-download"></i> CSV
                 </a>
-                <a href="{{ route('admin.equipments.create') }}" class="btn primary">
-                    <i class="fa-solid fa-plus"></i> {{ __('Nuova attrezzatura') }}
-                </a>
+                @can('create', \App\Models\Equipment::class)
+                    <a href="{{ route('admin.equipments.create') }}" class="btn primary">
+                        <i class="fa-solid fa-plus"></i> {{ __('Nuova attrezzatura') }}
+                    </a>
+                @endcan
             </div>
         </div>
 

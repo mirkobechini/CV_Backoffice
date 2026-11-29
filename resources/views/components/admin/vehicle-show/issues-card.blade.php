@@ -10,20 +10,26 @@
                 <span class="count c-amber">{{ $vehicle->issues->where('status', 'in_progress')->count() }}</span>
             @endif
         </h3>
-        <a href="{{ route('admin.issues.create', ['vehicle_id' => $vehicle->id, 'back' => url()->full()]) }}"
-            class="veh-btn-add" title="{{ __('Nuovo guasto') }}" aria-label="{{ __('Nuovo guasto') }}"><i class="fa-solid fa-plus"></i></a>
+        @can('create', \App\Models\Issue::class)
+            <a href="{{ route('admin.issues.create', ['vehicle_id' => $vehicle->id, 'back' => url()->full()]) }}"
+                class="veh-btn-add" title="{{ __('Nuovo guasto') }}" aria-label="{{ __('Nuovo guasto') }}"><i class="fa-solid fa-plus"></i></a>
+        @endcan
     </div>
     <div class="body">
         @php
             $issueStatusClasses = ['open' => 'open', 'in_progress' => 'work'];
 
-            // Guasti aperti/in lavorazione sempre in cima alla card,
-            // indipendentemente dalla data: sono quelli che
-            // richiedono attenzione. All'interno di ciascun gruppo
-            // (aperti+in lavorazione, poi chiusi) restano ordinati
-            // per data più recente, grazie alla stabilità di
-            // sortBy() sopra un array già ordinato per data.
-            $sortedIssues = $vehicle->issues
+            // Un membro semplice vede solo i guasti aperti/in lavorazione,
+            // non lo storico di quelli risolti (segnalato da Mirko
+            // 2026-11-28) — per capo/sottocapo restano tutti, ordinati con
+            // quelli aperti/in lavorazione sempre in cima alla card,
+            // indipendentemente dalla data: sono quelli che richiedono
+            // attenzione. All'interno di ciascun gruppo (aperti+in
+            // lavorazione, poi chiusi) restano ordinati per data più
+            // recente, grazie alla stabilità di sortBy() sopra un array
+            // già ordinato per data.
+            $visibleIssues = auth()->user()?->isManager() ? $vehicle->issues : $vehicle->open_issues;
+            $sortedIssues = $visibleIssues
                 ->sortByDesc(fn($issue) => $issue->event_date?->format('Y-m-d') ?? '')
                 ->sortBy(fn($issue) => in_array($issue->status, ['open', 'in_progress'], true) ? 0 : 1)
                 ->values();
@@ -50,7 +56,9 @@
                 <x-admin.delete-modal type="issue" :object="$issue" />
             </div>
         @empty
-            <div class="veh-issue-item done"><span class="desc">{{ __('Nessun guasto registrato') }}</span></div>
+            <div class="veh-issue-item done"><span class="desc">
+                    {{ auth()->user()?->isManager() ? __('Nessun guasto registrato') : __('Nessun guasto aperto') }}
+                </span></div>
         @endforelse
     </div>
 </div>

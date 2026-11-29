@@ -83,4 +83,38 @@ class UserController extends Controller
 
         return redirect()->route('admin.groups.show', $group)->with('status', $status);
     }
+
+    /**
+     * Elimina definitivamente l'account di un membro/sottocapo del gruppo.
+     *
+     * Complemento di GroupController::removeMember(), che si rifiuta di
+     * rimuovere un utente dal suo unico gruppo (ogni utente reale deve
+     * appartenere ad almeno un gruppo, vedi audit sicurezza 2026-10-09) e
+     * suggeriva "elimina l'account invece" senza che quella funzione
+     * esistesse mai (segnalato da Mirko 2026-11-28). Per lo stesso motivo
+     * qui vale il contrario: solo se questo è il SUO UNICO gruppo, per non
+     * cancellare anche la sua appartenenza ad altri gruppi che non
+     * riguardano chi esegue l'azione — se ne ha altri, va prima rimosso da
+     * questo con removeMember().
+     */
+    public function destroy(Group $group, User $user)
+    {
+        $this->authorize('deleteUser', $group);
+
+        if (! $user->roleIn($group)) {
+            abort(404, 'Utente non trovato in questo gruppo.');
+        }
+
+        if ($user->roleIn($group) === Group::ROLE_CAPO) {
+            abort(403, 'Non puoi eliminare il capo del gruppo.');
+        }
+
+        if ($user->groups()->count() > 1) {
+            abort(403, 'Questo utente appartiene anche ad altri gruppi: rimuovilo prima da questo gruppo invece di eliminare l\'intero account.');
+        }
+
+        $user->delete();
+
+        return redirect()->route('admin.groups.show', $group)->with('status', 'Account eliminato definitivamente.');
+    }
 }

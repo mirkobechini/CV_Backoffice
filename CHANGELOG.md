@@ -4,6 +4,28 @@ Tutte le modifiche significative a questo progetto saranno documentate in questo
 
 ## [Unreleased]
 
+## [v2.7.0] - 2026-11-28
+
+### Changed
+
+- Un membro semplice (non capo/sottocapo) ora vede in sidebar/dashboard solo Veicoli e Attrezzature: nascoste le voci/card di gestione e reportistica (Scadenze, Registro Attività, Impostazioni, Report, Km, Lavaggi, Officine, Tipi, ecc.). Dentro la scheda di un veicolo vede solo i guasti aperti e i pneumatici montati, non lo storico; stesso filtro "solo aperti" per i guasti attrezzature (segnalato da Mirko 2026-11-28).
+
+### Added
+
+- Il capo può ora eliminare definitivamente l'account di un membro/sottocapo (non solo rimuoverlo dal gruppo) quando questo è il suo unico gruppo — prima non esisteva alcuna funzione per farlo, nonostante il messaggio di blocco di "Rimuovi dal gruppo" lo suggerisse da tempo (segnalato da Mirko 2026-11-28).
+
+### Changed
+
+- Email di notifica (`app:generate-notifications --email`): un solo messaggio riepilogativo per utente per ogni esecuzione, invece di un'email separata per evento, stesso principio già applicato a Telegram. Layout aggiornato con tema arancione coerente col resto dell'app e icona per tipo come il campanello in-app (segnalato da Mirko 2026-11-28, issue-711).
+
+### Fixed
+
+- Un utente con ruolo "membro" (non capo/sottocapo) vedeva comunque i pulsanti "Nuovo X"/Modifica/Elimina su tutta l'app, pur non potendoli usare (403 al click): ora nascosti ovunque in base agli stessi permessi già verificati lato server (segnalato da Mirko 2026-11-28).
+
+### Fixed
+
+- L'occhiello mostra/nascondi password (login, reset/conferma password, cambio password profilo, conferma 2FA, conferma eliminazione account) appariva accanto all'etichetta "Password" invece che dentro il campo (segnalato da Mirko 2026-11-27, issue-709).
+
 ## [v2.6.0] - 2026-11-27
 
 ### Changed

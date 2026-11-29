@@ -11,16 +11,20 @@
 @section('detail-topbar-title', __('Dettaglio guasto'))
 @section('detail-topbar-back-url', request('back', route('admin.issues.index')))
 @section('detail-topbar-actions')
-    @if ($issue->status !== 'closed')
-        <a href="{{ route('admin.maintenance-records.create', ['issue_id' => $issue->id, 'vehicle_id' => $issue->vehicle_id, 'back' => url()->full()]) }}"
-            title="{{ __('Prenota appuntamento') }}" aria-label="{{ __('Prenota appuntamento') }}">
-            <i class="fa-solid fa-calendar-check"></i>
+    @can('create', \App\Models\MaintenanceRecord::class)
+        @if ($issue->status !== 'closed')
+            <a href="{{ route('admin.maintenance-records.create', ['issue_id' => $issue->id, 'vehicle_id' => $issue->vehicle_id, 'back' => url()->full()]) }}"
+                title="{{ __('Prenota appuntamento') }}" aria-label="{{ __('Prenota appuntamento') }}">
+                <i class="fa-solid fa-calendar-check"></i>
+            </a>
+        @endif
+    @endcan
+    @can('update', $issue)
+        <a href="{{ route('admin.issues.edit', ['issue' => $issue->id, 'back' => url()->full()]) }}"
+            title="{{ __('Modifica') }}" aria-label="{{ __('Modifica') }}">
+            <i class="fa-solid fa-pen"></i>
         </a>
-    @endif
-    <a href="{{ route('admin.issues.edit', ['issue' => $issue->id, 'back' => url()->full()]) }}"
-        title="{{ __('Modifica') }}" aria-label="{{ __('Modifica') }}">
-        <i class="fa-solid fa-pen"></i>
-    </a>
+    @endcan
 @endsection
 
 @section('content')
@@ -29,19 +33,25 @@
         <a href="{{ request('back', route('admin.issues.index')) }}" class="btn ghost page-actions-back">
             <i class="fa-solid fa-arrow-left"></i> {{ __('Torna') }}
         </a>
-        @if ($issue->status !== 'closed')
-            <a class="btn success page-actions-extra"
-                href="{{ route('admin.maintenance-records.create', ['issue_id' => $issue->id, 'vehicle_id' => $issue->vehicle_id, 'back' => url()->full()]) }}">
-                <i class="fa-solid fa-calendar-check"></i> {{ __('Prenota appuntamento') }}
+        @can('create', \App\Models\MaintenanceRecord::class)
+            @if ($issue->status !== 'closed')
+                <a class="btn success page-actions-extra"
+                    href="{{ route('admin.maintenance-records.create', ['issue_id' => $issue->id, 'vehicle_id' => $issue->vehicle_id, 'back' => url()->full()]) }}">
+                    <i class="fa-solid fa-calendar-check"></i> {{ __('Prenota appuntamento') }}
+                </a>
+            @endif
+        @endcan
+        @can('update', $issue)
+            <a href="{{ route('admin.issues.edit', ['issue' => $issue->id, 'back' => url()->full()]) }}" class="btn">
+                <i class="fa-solid fa-pen"></i> {{ __('Modifica') }}
             </a>
-        @endif
-        <a href="{{ route('admin.issues.edit', ['issue' => $issue->id, 'back' => url()->full()]) }}" class="btn">
-            <i class="fa-solid fa-pen"></i> {{ __('Modifica') }}
-        </a>
-        <button type="button" class="btn danger" data-bs-toggle="modal"
-            data-bs-target="#confirmDeleteModal-{{ $issue->id }}">
-            <i class="fa-solid fa-trash"></i> {{ __('Elimina') }}
-        </button>
+        @endcan
+        @can('delete', $issue)
+            <button type="button" class="btn danger" data-bs-toggle="modal"
+                data-bs-target="#confirmDeleteModal-{{ $issue->id }}">
+                <i class="fa-solid fa-trash"></i> {{ __('Elimina') }}
+            </button>
+        @endcan
     </div>
 
     <div class="dl-header">
@@ -131,49 +141,54 @@
                                     <div class="hint">{{ $part->notes }}</div>
                                 @endif
                             </div>
-                            <form method="POST"
-                                action="{{ route('admin.issues.spare-parts.destroy', [$issue, $part]) }}"
-                                onsubmit="return confirm('{{ __('Eliminare questo pezzo?') }}')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="mini-btn" title="{{ __('Elimina pezzo') }}"
-                                    aria-label="{{ __('Elimina pezzo') }}">
-                                    <i class="fa-solid fa-trash"></i>
-                                </button>
-                            </form>
+                            @can('update', $issue)
+                                <form method="POST"
+                                    action="{{ route('admin.issues.spare-parts.destroy', [$issue, $part]) }}"
+                                    onsubmit="return confirm('{{ __('Eliminare questo pezzo?') }}')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="mini-btn" title="{{ __('Elimina pezzo') }}"
+                                        aria-label="{{ __('Elimina pezzo') }}">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            @endcan
                         </div>
-                        <div class="row2-tight" style="margin-top:10px;">
-                            <form class="field" method="POST"
-                                action="{{ route('admin.issues.spare-parts.update', [$issue, $part]) }}">
-                                @csrf
-                                @method('PATCH')
-                                <input type="hidden" name="name" value="{{ $part->name }}">
-                                <input type="hidden" name="notes" value="{{ $part->notes }}">
-                                <input type="hidden" name="arrived_at"
-                                    value="{{ $part->arrived_at?->format('Y-m-d') }}">
-                                <label for="ordered_at-{{ $part->id }}">{{ __('Ordinato il') }}</label>
-                                <input type="date" class="input" id="ordered_at-{{ $part->id }}" name="ordered_at"
-                                    value="{{ $part->ordered_at?->format('Y-m-d') }}" onchange="this.form.submit()">
-                            </form>
-                            <form class="field" method="POST"
-                                action="{{ route('admin.issues.spare-parts.update', [$issue, $part]) }}">
-                                @csrf
-                                @method('PATCH')
-                                <input type="hidden" name="name" value="{{ $part->name }}">
-                                <input type="hidden" name="notes" value="{{ $part->notes }}">
-                                <input type="hidden" name="ordered_at"
-                                    value="{{ $part->ordered_at?->format('Y-m-d') }}">
-                                <label for="arrived_at-{{ $part->id }}">{{ __('Arrivato il') }}</label>
-                                <input type="date" class="input" id="arrived_at-{{ $part->id }}" name="arrived_at"
-                                    value="{{ $part->arrived_at?->format('Y-m-d') }}" onchange="this.form.submit()">
-                            </form>
-                        </div>
+                        @can('update', $issue)
+                            <div class="row2-tight" style="margin-top:10px;">
+                                <form class="field" method="POST"
+                                    action="{{ route('admin.issues.spare-parts.update', [$issue, $part]) }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <input type="hidden" name="name" value="{{ $part->name }}">
+                                    <input type="hidden" name="notes" value="{{ $part->notes }}">
+                                    <input type="hidden" name="arrived_at"
+                                        value="{{ $part->arrived_at?->format('Y-m-d') }}">
+                                    <label for="ordered_at-{{ $part->id }}">{{ __('Ordinato il') }}</label>
+                                    <input type="date" class="input" id="ordered_at-{{ $part->id }}" name="ordered_at"
+                                        value="{{ $part->ordered_at?->format('Y-m-d') }}" onchange="this.form.submit()">
+                                </form>
+                                <form class="field" method="POST"
+                                    action="{{ route('admin.issues.spare-parts.update', [$issue, $part]) }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <input type="hidden" name="name" value="{{ $part->name }}">
+                                    <input type="hidden" name="notes" value="{{ $part->notes }}">
+                                    <input type="hidden" name="ordered_at"
+                                        value="{{ $part->ordered_at?->format('Y-m-d') }}">
+                                    <label for="arrived_at-{{ $part->id }}">{{ __('Arrivato il') }}</label>
+                                    <input type="date" class="input" id="arrived_at-{{ $part->id }}" name="arrived_at"
+                                        value="{{ $part->arrived_at?->format('Y-m-d') }}" onchange="this.form.submit()">
+                                </form>
+                            </div>
+                        @endcan
                     </div>
                 @endforeach
             @else
                 <p class="hint">{{ __('Nessun pezzo registrato.') }}</p>
             @endif
 
+            @can('update', $issue)
             <details style="margin-top:12px;" @if ($errors->has('parts.*')) open @endif>
                 <summary>{{ __('+ Aggiungi pezzi di ricambio') }}</summary>
                 <p class="hint" style="margin-top:8px;">
@@ -224,6 +239,7 @@
                     </div>
                 </form>
             </details>
+            @endcan
         </div>
     </div>
 

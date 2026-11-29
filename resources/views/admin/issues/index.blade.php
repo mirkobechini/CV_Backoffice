@@ -70,9 +70,11 @@
                 </div>
                 {{-- Nascosto <768px: duplica il FAB "+" già nella bottom nav
                 (restyle "Saru", ADR §19). --}}
-                <a href="{{ route('admin.issues.create') }}" class="btn primary page-header-quick-add">
-                    <i class="fa-solid fa-plus"></i> {{ __('Nuovo guasto') }}
-                </a>
+                @can('create', \App\Models\Issue::class)
+                    <a href="{{ route('admin.issues.create') }}" class="btn primary page-header-quick-add">
+                        <i class="fa-solid fa-plus"></i> {{ __('Nuovo guasto') }}
+                    </a>
+                @endcan
             </div>
         </div>
 
