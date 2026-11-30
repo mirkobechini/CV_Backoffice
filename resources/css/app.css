@@ -2694,6 +2694,15 @@ textarea.input {
     padding-right: 40px;
 }
 
+/* Edge (anche su mobile) disegna un proprio occhiello nativo dentro ogni
+   input[type=password], sovrapposto al nostro: risultato due occhielli
+   decentrati l'uno sull'altro (segnalato da Mirko 2026-11-30). Disattivato
+   esplicitamente, lasciando solo il nostro .password-toggle. */
+.password-input .input::-ms-reveal,
+.password-input .input::-ms-clear {
+    display: none;
+}
+
 .password-toggle {
     position: absolute;
     top: 0;
@@ -4157,12 +4166,19 @@ body.modal-open {
         min-width: 0;
     }
 
+    /* Area di tocco allargata (segnalato da Mirko 2026-11-30: il tap sulla
+       sola icona, senza alcun padding, risultava a volte senza effetto su
+       mobile — il bersaglio reale era più piccolo di quanto sembrasse). */
     .topbar-detail-back {
         flex-shrink: 0;
         color: var(--text-muted);
         font-size: 18px;
         display: flex;
         align-items: center;
+        justify-content: center;
+        min-width: 40px;
+        min-height: 40px;
+        margin: -8px 0 -8px -8px;
     }
 
     .topbar-detail-title {
