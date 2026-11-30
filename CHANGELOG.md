@@ -4,6 +4,10 @@ Tutte le modifiche significative a questo progetto saranno documentate in questo
 
 ## [Unreleased]
 
+### Added
+
+- Rientro per singola attrezzatura in un appuntamento con più attrezzature (es. revisione di 10 estintori): si può completare l'appuntamento segnando solo quelle già tornate, lasciandolo aperto per le rimanenti — richiamabile di nuovo quando tornano, senza dover creare un appuntamento a parte. La scheda appuntamento mostra lo stato (rientrata il gg/mm / in sospeso) per ciascuna (segnalato da Mirko 2026-11-30).
+
 ## [v2.7.0] - 2026-11-28
 
 ### Changed

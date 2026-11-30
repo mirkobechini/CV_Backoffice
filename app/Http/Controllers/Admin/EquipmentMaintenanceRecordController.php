@@ -306,9 +306,15 @@ class EquipmentMaintenanceRecordController extends Controller
 
         $this->completionService->complete($equipmentMaintenanceRecord, $data);
 
+        // Rientro parziale (audit 2026-11-30): l'appuntamento resta aperto
+        // se non tutte le attrezzature collegate sono ancora rientrate.
+        $status = $equipmentMaintenanceRecord->fresh()->return_date
+            ? 'Appuntamento completato con successo.'
+            : 'Rientro registrato. L\'appuntamento resta aperto per le attrezzature ancora in sospeso.';
+
         return redirect()
             ->route('admin.equipment-maintenance-records.show', $equipmentMaintenanceRecord->id)
-            ->with('status', 'Appuntamento completato con successo.');
+            ->with('status', $status);
     }
 
     /**

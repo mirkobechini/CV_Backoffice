@@ -64,6 +64,7 @@ class EquipmentMaintenanceRecordCompletionTest extends TestCase
 
         $response = $this->actingAs($user)->patch(route('admin.equipment-maintenance-records.complete', $record), [
             'resolved_issues' => [$issue->id => '1'],
+            'completed_equipment_ids' => [$equipment->id],
         ]);
 
         $response->assertRedirect();
@@ -143,10 +144,66 @@ class EquipmentMaintenanceRecordCompletionTest extends TestCase
         ]);
         $record->equipments()->attach($equipment->id);
 
-        $response = $this->actingAs($user)->patch(route('admin.equipment-maintenance-records.complete', $record), []);
+        $response = $this->actingAs($user)->patch(route('admin.equipment-maintenance-records.complete', $record), [
+            'completed_equipment_ids' => [$equipment->id],
+        ]);
 
         $response->assertRedirect();
         $this->assertNotNull($record->fresh()->return_date);
+    }
+
+    public function test_complete_leaves_the_appointment_open_when_an_equipment_is_still_pending(): void
+    {
+        // Rientro per singola attrezzatura (audit 2026-11-30): un
+        // appuntamento con più attrezzature può chiuderne solo alcune,
+        // restando aperto per le rimanenti finché non rientrano anche loro.
+        $user = $this->createUser();
+        $provider = $this->createProvider();
+        $first = $this->createEquipment('Prima');
+        $second = $this->createEquipment('Seconda');
+        $record = EquipmentMaintenanceRecord::create([
+            'provider_id' => $provider->id,
+            'appointment_date' => today()->subDay(),
+            'activity_type' => EquipmentMaintenanceRecord::ACTIVITY_REVISIONE,
+        ]);
+        $record->equipments()->attach([$first->id, $second->id]);
+
+        $response = $this->actingAs($user)->patch(route('admin.equipment-maintenance-records.complete', $record), [
+            'completed_equipment_ids' => [$first->id],
+        ]);
+
+        $response->assertRedirect();
+        $record->refresh();
+        $this->assertNull($record->return_date);
+        $this->assertNotNull($record->equipments()->find($first->id)->pivot->returned_at);
+        $this->assertNull($record->equipments()->find($second->id)->pivot->returned_at);
+    }
+
+    public function test_completing_the_last_pending_equipment_closes_the_appointment(): void
+    {
+        $user = $this->createUser();
+        $provider = $this->createProvider();
+        $first = $this->createEquipment('Prima');
+        $second = $this->createEquipment('Seconda');
+        $record = EquipmentMaintenanceRecord::create([
+            'provider_id' => $provider->id,
+            'appointment_date' => today()->subDay(),
+            'activity_type' => EquipmentMaintenanceRecord::ACTIVITY_REVISIONE,
+        ]);
+        $record->equipments()->attach([$first->id, $second->id]);
+        $this->actingAs($user)->patch(route('admin.equipment-maintenance-records.complete', $record), [
+            'completed_equipment_ids' => [$first->id],
+        ]);
+
+        $response = $this->actingAs($user)->patch(route('admin.equipment-maintenance-records.complete', $record), [
+            'completed_equipment_ids' => [$second->id],
+        ]);
+
+        $response->assertRedirect();
+        $record->refresh();
+        $this->assertNotNull($record->return_date);
+        $this->assertNotNull($record->equipments()->find($first->id)->pivot->returned_at);
+        $this->assertNotNull($record->equipments()->find($second->id)->pivot->returned_at);
     }
 
     public function test_complete_rejects_an_appointment_whose_date_has_not_arrived_yet(): void
@@ -309,7 +366,12 @@ class EquipmentMaintenanceRecordCompletionTest extends TestCase
         $response = $this->actingAs($user)->get(route('admin.equipment-maintenance-records.show', $record));
 
         $response->assertOk();
-        $response->assertSee('name="completed_equipment_ids[]" value="'.$equipment->id.'"', false);
+        // Anche con una sola attrezzatura in sospeso resta una checkbox (non
+        // più un campo nascosto): può ancora non essere rientrata, non è
+        // più un completamento automatico (audit 2026-11-30, rientro per
+        // singola attrezzatura).
+        $response->assertSee('type="checkbox" name="completed_equipment_ids[]"', false);
+        $response->assertSee('value="'.$equipment->id.'" checked', false);
     }
 
     public function test_show_page_lets_you_pick_which_equipment_was_completed_when_several_are_linked(): void
@@ -328,7 +390,7 @@ class EquipmentMaintenanceRecordCompletionTest extends TestCase
         $response = $this->actingAs($user)->get(route('admin.equipment-maintenance-records.show', $record));
 
         $response->assertOk();
-        $response->assertSee('Su quali attrezzature è stato effettuato l\'intervento?', false);
+        $response->assertSee('Quali attrezzature sono rientrate?', false);
         $response->assertSee('type="checkbox" name="completed_equipment_ids[]"', false);
     }
 
