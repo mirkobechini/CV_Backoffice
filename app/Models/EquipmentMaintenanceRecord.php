@@ -79,7 +79,17 @@ class EquipmentMaintenanceRecord extends Model
      */
     public function equipments()
     {
-        return $this->belongsToMany(Equipment::class, 'equipment_maintenance_record_equipment');
+        return $this->belongsToMany(Equipment::class, 'equipment_maintenance_record_equipment')
+            ->withPivot('returned_at');
+    }
+
+    /**
+     * Attrezzature ancora da rientrare — quelle per cui non è stato ancora
+     * registrato un rientro individuale (vedi EquipmentMaintenanceCompletionService).
+     */
+    public function pendingEquipments()
+    {
+        return $this->equipments->whereNull('pivot.returned_at');
     }
 
     public function issues()

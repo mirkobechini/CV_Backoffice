@@ -7,10 +7,10 @@
     },
     "devDependencies": {
         "@tailwindcss/postcss": "^4.3.5",
-        "axios": "^1.21.0",
-        "concurrently": "^10.0.6",
+        "axios": "^1.21.1",
+        "concurrently": "^10.0.7",
         "laravel-vite-plugin": "^3.2.1",
-        "postcss": "^8.5.32",
+        "postcss": "^8.5.33",
         "sass": "^1.108.2",
         "tailwindcss": "^4.3.5",
         "vite": "^8.3.8"
@@ -21,7 +21,7 @@
         "@fullcalendar/daygrid": "^6.1.22",
         "@fullcalendar/interaction": "^6.1.22",
         "@popperjs/core": "^2.11.8",
-        "bootstrap": "^5.3.8",
+        "bootstrap": "^5.3.9",
         "bootstrap-icons": "^1.13.1",
         "flatpickr": "^4.6.13",
         "heic2any": "^0.0.4",

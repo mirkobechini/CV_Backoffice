@@ -100,7 +100,12 @@
             @forelse ($equipmentMaintenanceRecord->equipments as $equipment)
                 <div class="dl-kv">
                     <span class="k">{{ $equipment->equipmentType->name ?? 'N/A' }}</span>
-                    <span class="v">
+                    <span class="v" style="display:flex; align-items:center; gap:8px;">
+                        @if ($equipment->pivot->returned_at)
+                            <x-admin.status-badge color="green">{{ __('Rientrata il :date', ['date' => \Illuminate\Support\Carbon::parse($equipment->pivot->returned_at)->format('d/m/Y')]) }}</x-admin.status-badge>
+                        @elseif ($equipmentMaintenanceRecord->equipments->count() > 1)
+                            <x-admin.status-badge color="yellow">{{ __('In sospeso') }}</x-admin.status-badge>
+                        @endif
                         <a class="dl-veh-link" href="{{ route('admin.equipments.show', $equipment->id) }}">
                             {{ $equipment->name ?: ($equipment->equipmentType->name ?? 'N/A') }}
                             · {{ $equipment->serial_number ?? 'N/A' }}

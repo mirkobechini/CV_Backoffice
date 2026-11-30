@@ -2,7 +2,16 @@
 
 Tutte le modifiche significative a questo progetto saranno documentate in questo file.
 
-## [Unreleased]
+## [v2.8.0] - 2026-11-30
+
+### Added
+
+- Rientro per singola attrezzatura in un appuntamento con più attrezzature (es. revisione di 10 estintori): si può completare l'appuntamento segnando solo quelle già tornate, lasciandolo aperto per le rimanenti — richiamabile di nuovo quando tornano, senza dover creare un appuntamento a parte. La scheda appuntamento mostra lo stato (rientrata il gg/mm / in sospeso) per ciascuna (segnalato da Mirko 2026-11-30).
+
+### Fixed
+
+- Freccia "‹" indietro nella topbar delle schede di dettaglio, su mobile: area di tocco troppo piccola, a volte senza alcun effetto al tap (segnalato da Mirko 2026-11-30).
+- Edge (anche su mobile) disegnava un proprio occhiello nativo sovrapposto a quello dell'app nei campi password di login e recupero password, risultando in due occhielli decentrati (segnalato da Mirko 2026-11-30).
 
 ## [v2.7.0] - 2026-11-28
 

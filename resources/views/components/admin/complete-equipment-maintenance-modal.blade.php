@@ -5,15 +5,17 @@
     $modalIdSuffix = $routeParameterValue ?? 'missing-equipment-maintenance';
     $linkedIssues = $equipmentMaintenanceRecord?->issues ?? collect();
     $linkedEquipments = $equipmentMaintenanceRecord?->equipments ?? collect();
-    // La selezione "su quali attrezzature è stato fatto l'intervento" ha un
-    // effetto concreto (far ripartire la scadenza revisione/collaudo) solo
-    // per questi due tipi di appuntamento: per gli altri non c'è nulla da
-    // aggiornare sull'attrezzatura, quindi la lista non serve a nulla.
-    $showEquipmentCompletionList = $linkedEquipments->count() > 1
-        && in_array($equipmentMaintenanceRecord?->activity_type, [
-            \App\Models\EquipmentMaintenanceRecord::ACTIVITY_REVISIONE,
-            \App\Models\EquipmentMaintenanceRecord::ACTIVITY_COLLAUDO,
-        ], true);
+    // Già segnate rientrate in un completamento parziale precedente: mai
+    // più riproposte come checkbox, solo mostrate come promemoria (audit
+    // 2026-11-30, rientro per singola attrezzatura).
+    $returnedEquipments = $linkedEquipments->whereNotNull('pivot.returned_at');
+    $pendingEquipments = $linkedEquipments->whereNull('pivot.returned_at');
+    // Mostrata ogni volta che c'è almeno un'attrezzatura ancora in sospeso:
+    // anche con una sola resta una scelta reale (è rientrata o no?), non
+    // solo con più di una come prima di poter completare parzialmente
+    // (audit 2026-11-30) — altrimenti l'ultima rimasta verrebbe segnata
+    // rientrata automaticamente solo confermando la chiusura dei guasti.
+    $showEquipmentCompletionList = $pendingEquipments->isNotEmpty();
 @endphp
 
 @if ($disabledReason)
@@ -45,6 +47,16 @@
                     <div class="modal-body">
                         <p class="mb-3">Confermi il completamento in data odierna?</p>
 
+                        @if ($returnedEquipments->isNotEmpty())
+                            <p class="mb-2 mt-3"><strong>Già rientrate</strong></p>
+                            @foreach ($returnedEquipments as $equipment)
+                                <p class="text-muted small mb-1">
+                                    ✓ {{ $equipment->name ?: ($equipment->equipmentType->name ?? 'N/A') }}
+                                    — rientrata il {{ \Illuminate\Support\Carbon::parse($equipment->pivot->returned_at)->format('d/m/Y') }}
+                                </p>
+                            @endforeach
+                        @endif
+
                         @foreach ($linkedIssues as $issue)
                             <p class="mb-2 mt-3"><strong>Il guasto "{{ $issue->description }}" è stato aggiustato?</strong></p>
                             <div class="form-check">
@@ -64,10 +76,10 @@
                         @endforeach
 
                         @if ($showEquipmentCompletionList)
-                            <p class="mb-2 mt-3"><strong>Su quali attrezzature è stato effettuato l'intervento?</strong></p>
-                            <p class="text-muted small mb-2">Le attrezzature non selezionate resteranno collegate all'appuntamento ma senza alcuna revisione/collaudo registrato (da riprogrammare).</p>
+                            <p class="mb-2 mt-3"><strong>Quali attrezzature sono rientrate?</strong></p>
+                            <p class="text-muted small mb-2">Deseleziona quelle ancora fuori: restano collegate all'appuntamento, che resta aperto finché non rientrano anche loro — potrai segnarle in un secondo momento.</p>
 
-                            @foreach ($linkedEquipments as $equipment)
+                            @foreach ($pendingEquipments as $equipment)
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox" name="completed_equipment_ids[]"
                                         id="completed_equipment_{{ $equipment->id }}_{{ $modalIdSuffix }}"
@@ -85,7 +97,7 @@
                                 </div>
                             @endforeach
                         @else
-                            @foreach ($linkedEquipments as $equipment)
+                            @foreach ($pendingEquipments as $equipment)
                                 <input type="hidden" name="completed_equipment_ids[]" value="{{ $equipment->id }}">
                             @endforeach
                         @endif

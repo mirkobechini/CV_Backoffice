@@ -16,26 +16,23 @@ class EquipmentMaintenanceCompletionService
     ) {}
 
     /**
-     * Completa un appuntamento attrezzature: imposta la data di
-     * restituzione, chiude/riporta in lavorazione gli eventuali guasti
-     * collegati e, per le sole attrezzature indicate come effettivamente
-     * lavorate ($data['completed_equipment_ids']), registra la
-     * revisione/collaudo se l'appuntamento è di quel tipo — stesso
-     * meccanismo del completamento registrato manualmente
-     * (EquipmentCollaudoController). Un appuntamento con 10 attrezzature
-     * può chiuderne solo alcune: le altre restano collegate per lo storico,
-     * senza alcuna revisione registrata (da riprogrammare altrove).
+     * Completa un appuntamento attrezzature, anche solo in parte: le
+     * attrezzature indicate in $data['completed_equipment_ids'] vengono
+     * segnate come rientrate OGGI (registrando la revisione/collaudo se
+     * l'appuntamento è di quel tipo), ma l'appuntamento si chiude
+     * (return_date impostato) solo quando TUTTE le attrezzature collegate
+     * risultano rientrate — altrimenti resta aperto, richiamabile di nuovo
+     * più avanti per le rimanenti (es. un estintore su 10 preso per un
+     * controllo più lungo, segnalato da Mirko 2026-11-30). Le attrezzature
+     * già rientrate in una chiamata precedente non vengono ritoccate: la
+     * vista esclude già le loro checkbox dal form, questo è solo un
+     * secondo filtro difensivo.
      */
     public function complete(EquipmentMaintenanceRecord $record, array $data): void
     {
         $record->loadMissing('issues', 'equipments');
 
         DB::transaction(function () use ($record, $data) {
-            if (! $record->return_date) {
-                $record->return_date = Carbon::today();
-            }
-            $record->save();
-
             // Un sì/no indipendente per ciascun guasto collegato
             // (data['resolved_issues'][$issue->id]), non più un'unica
             // scelta per tutti — stesso bug già corretto sul lato veicolo
@@ -47,6 +44,19 @@ class EquipmentMaintenanceCompletionService
             });
 
             $this->applyEquipmentUpdates($record, $data['completed_equipment_ids'] ?? []);
+
+            // load() non loadMissing(): la collection equipments in memoria
+            // è quella caricata PRIMA di applyEquipmentUpdates() sopra, con
+            // i vecchi valori di pivot.returned_at — va ricaricata per
+            // vedere gli aggiornamenti appena scritti.
+            $record->load('equipments');
+            $allReturned = $record->equipments->isEmpty()
+                || $record->pendingEquipments()->isEmpty();
+
+            if ($allReturned && ! $record->return_date) {
+                $record->return_date = Carbon::today();
+                $record->save();
+            }
         });
     }
 
@@ -62,23 +72,29 @@ class EquipmentMaintenanceCompletionService
             default => null,
         };
 
-        // Altri tipi di attività (riparazione, sostituzione, altro) non
-        // hanno una scadenza periodica da far ripartire: la selezione resta
-        // comunque valida (es. per future viste "cosa è stato fatto"), ma
-        // non c'è nulla da aggiornare sull'attrezzatura.
-        if (! $kind) {
-            return;
-        }
-
-        $performedDate = $record->return_date;
+        $performedDate = Carbon::today();
 
         $record->equipments
             ->whereIn('id', $completedEquipmentIds)
-            ->each(function (Equipment $equipment) use ($kind, $performedDate) {
-                $this->equipmentRevisionService->apply($equipment, [
-                    'kind' => $kind,
-                    'performed_date' => $performedDate,
-                ]);
+            // Già segnata rientrata in una chiamata precedente: non la
+            // ritocca né le riapplica la revisione una seconda volta.
+            ->whereNull('pivot.returned_at')
+            ->each(function (Equipment $equipment) use ($record, $kind, $performedDate) {
+                // toDateString(): updateExistingPivot() passa per il query
+                // builder "grezzo" (non un modello Eloquent con cast), a
+                // differenza di EquipmentRevisionService::apply() sotto —
+                // una stringa esplicita evita ambiguità nel binding PDO.
+                $record->equipments()->updateExistingPivot($equipment->id, ['returned_at' => $performedDate->toDateString()]);
+
+                // Altri tipi di attività (riparazione, sostituzione, altro)
+                // non hanno una scadenza periodica da far ripartire: resta
+                // comunque segnata come rientrata, solo senza revisione.
+                if ($kind) {
+                    $this->equipmentRevisionService->apply($equipment, [
+                        'kind' => $kind,
+                        'performed_date' => $performedDate,
+                    ]);
+                }
             });
     }
 }
