@@ -2,6 +2,12 @@
 
 Tutte le modifiche significative a questo progetto saranno documentate in questo file.
 
+## [Unreleased]
+
+### Fixed
+
+- Upload della foto di un guasto in errore 500, e foto già caricate che non si vedevano più nella pagina di dettaglio: aws-sdk-php calcolava di default un checksum extra per le richieste verso il disco R2, non supportato da Cloudflare R2 nello stesso modo di S3 (segnalato da Mirko 2026-12-07).
+
 ## [v2.8.0] - 2026-11-30
 
 ### Added
