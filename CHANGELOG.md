@@ -2,7 +2,7 @@
 
 Tutte le modifiche significative a questo progetto saranno documentate in questo file.
 
-## [Unreleased]
+## [v2.9.0] - 2026-12-07
 
 ### Added
 
@@ -11,6 +11,7 @@ Tutte le modifiche significative a questo progetto saranno documentate in questo
 ### Fixed
 
 - Upload della foto di un guasto in errore 500, e foto già caricate che non si vedevano più nella pagina di dettaglio: aws-sdk-php calcolava di default un checksum extra per le richieste verso il disco R2, non supportato da Cloudflare R2 nello stesso modo di S3 (segnalato da Mirko 2026-12-07).
+- Aggiornato `laravel/framework` per una vulnerabilità alta (CVE-2026-142610, validazione numerica con esponente estremo poteva esaurire risorse).
 
 ## [v2.8.0] - 2026-11-30
 
