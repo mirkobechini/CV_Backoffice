@@ -2,6 +2,12 @@
 
 Tutte le modifiche significative a questo progetto saranno documentate in questo file.
 
+## [Unreleased]
+
+### Added
+
+- Pulsante "Scatta foto" nel form del guasto, accanto a quello per caricare un file: su mobile apre direttamente la fotocamera invece della galleria (segnalato da Mirko 2026-12-07).
+
 ## [v2.8.0] - 2026-11-30
 
 ### Added

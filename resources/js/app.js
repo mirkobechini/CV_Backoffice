@@ -4,6 +4,7 @@ import './vehicle-type-equipment';
 import './date-pickers';
 import './tire-size-input';
 import './heic-convert';
+import './camera-capture';
 import './fuel-card-select';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import 'flatpickr/dist/flatpickr.min.css';
