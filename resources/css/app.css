@@ -2846,6 +2846,25 @@ textarea.input {
     color: var(--primary);
 }
 
+.file-upload-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+}
+
+.file-upload-row .file-drop {
+    flex: 1;
+    min-width: 0;
+}
+
+.file-camera-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+}
+
 .form-actions {
     display: flex;
     gap: 10px;

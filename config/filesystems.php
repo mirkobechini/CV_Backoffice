@@ -75,6 +75,16 @@ return [
             'use_path_style_endpoint' => env('R2_USE_PATH_STYLE_ENDPOINT', true),
             'throw' => false,
             'report' => false,
+            // aws-sdk-php (dalla v3.3xx) calcola di default un checksum a
+            // parte per le PutObject e lo valida per le GetObject ("when_
+            // supported"): Cloudflare R2 non lo supporta allo stesso modo
+            // di S3 e la richiesta fallisce con SignatureDoesNotMatch — in
+            // pratica upload che va in errore 500 e foto già caricate che
+            // non si vedono più (segnalato da Mirko 2026-12-07). "when_
+            // required" disattiva il checksum salvo che l'operazione lo
+            // richieda esplicitamente, comportamento compatibile con R2.
+            'request_checksum_calculation' => 'when_required',
+            'response_checksum_validation' => 'when_required',
         ],
 
     ],

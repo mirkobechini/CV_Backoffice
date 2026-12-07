@@ -138,11 +138,18 @@
                 </div>
                 <div class="field">
                     <label for="image">{{ __('Immagine (opzionale)') }}</label>
-                    <label class="file-drop" for="image" id="image_label">
-                        <i class="fa-solid fa-image"></i> {{ __('Clicca per caricare una foto') }}
-                    </label>
+                    <div class="file-upload-row">
+                        <label class="file-drop" for="image" id="image_label">
+                            <i class="fa-solid fa-image"></i> {{ __('Clicca per caricare una foto') }}
+                        </label>
+                        <label class="btn ghost file-camera-btn" for="image_camera">
+                            <i class="fa-solid fa-camera"></i> {{ __('Scatta foto') }}
+                        </label>
+                    </div>
                     <input type="file" class="heic-convert @error('image') is-invalid @enderror" id="image"
                         name="image" accept="image/*,.heic,.heif" hidden aria-describedby="image-error">
+                    <input type="file" id="image_camera" accept="image/*" capture="environment" hidden
+                        data-camera-target="image">
                     @error('image')
                         <div class="field-error" id="image-error">{{ $message }}</div>
                         @enderror
