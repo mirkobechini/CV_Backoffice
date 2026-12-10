@@ -2,6 +2,12 @@
 
 Tutte le modifiche significative a questo progetto saranno documentate in questo file.
 
+## [v2.10.0] - 2026-12-10
+
+### Fixed
+
+- Report via email (giornaliero/settimanale/mensile) illeggibile su alcuni client (Outlook, app Gmail): mancava il wrapper `<html><head>` attorno allo stile, scartato da questi client — il report arrivava come lista piatta senza colori né layout. Corretta anche la data in intestazione, fissa invece che quella reale (segnalato da Mirko 2026-12-10).
+
 ## [v2.9.0] - 2026-12-07
 
 ### Added
