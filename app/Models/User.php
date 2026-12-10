@@ -200,9 +200,26 @@ class User extends Authenticatable implements MustVerifyEmail
      * esplicita. Vedi anche isManager()/canManageData() sotto, che prima
      * di questo audit NON dipendevano affatto dal gruppo attivo.
      */
+    private bool $activeGroupResolved = false;
+
+    private ?Group $activeGroupCache = null;
+
+    /**
+     * Memoizzato sull'istanza: chiamato più volte nella stessa richiesta
+     * (ogni scopeForCurrentUser()/policy di gruppo lo richiama da capo),
+     * senza cache era una query SELECT separata ogni volta — su una pagina
+     * con più controlli @can per riga, decine di query identiche solo per
+     * ritrovare sempre lo stesso gruppo (segnalato da Mirko 2026-12-10,
+     * lentezza diffusa nel caricamento delle pagine admin).
+     */
     public function activeGroup(): ?Group
     {
-        return $this->groups()->orderBy('group_user.id')->first();
+        if (! $this->activeGroupResolved) {
+            $this->activeGroupCache = $this->groups()->orderBy('group_user.id')->first();
+            $this->activeGroupResolved = true;
+        }
+
+        return $this->activeGroupCache;
     }
 
     /**
@@ -235,7 +252,18 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * @var array<int, string|null>
+     */
+    private array $roleInCache = [];
+
+    /**
      * Il ruolo dell'utente in un determinato gruppo.
+     *
+     * Memoizzato per gruppo sull'istanza, stesso motivo di activeGroup()
+     * qui sopra: isCapo()/isManager()/canManageData() lo richiamano tutti
+     * passando lo stesso gruppo attivo, e sono a loro volta richiamati per
+     * ogni @can di riga in una lista — senza cache, una query identica per
+     * ciascuna di quelle chiamate.
      */
     public function roleIn(?Group $group): ?string
     {
@@ -243,9 +271,12 @@ class User extends Authenticatable implements MustVerifyEmail
             return null;
         }
 
-        $membership = $this->groups()->where('groups.id', $group->id)->first();
+        if (! array_key_exists($group->id, $this->roleInCache)) {
+            $membership = $this->groups()->where('groups.id', $group->id)->first();
+            $this->roleInCache[$group->id] = $membership?->pivot->role;
+        }
 
-        return $membership?->pivot->role;
+        return $this->roleInCache[$group->id];
     }
 
     /**

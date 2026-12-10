@@ -108,7 +108,11 @@ class DashboardTireSeasonCardTest extends TestCase
 
         $group->update(['winter_switch_date' => '10-20']);
 
-        $response = $this->actingAs($user)->get(route('dashboard'));
+        // fresh(): una richiesta reale successiva avrebbe comunque una
+        // nuova istanza User (e quindi un nuovo activeGroup() memoizzato,
+        // vedi User::activeGroup()) — riusare la stessa istanza di prima
+        // dell'update manterrebbe in cache il gruppo con i valori vecchi.
+        $response = $this->actingAs($user->fresh())->get(route('dashboard'));
 
         $response->assertOk();
         $response->assertSee('Prossimo cambio: gomme invernali dal 20/10.');

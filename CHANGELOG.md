@@ -2,6 +2,12 @@
 
 Tutte le modifiche significative a questo progetto saranno documentate in questo file.
 
+## [v2.11.0] - 2026-12-10
+
+### Fixed
+
+- Pagine admin lente a caricare, sia da mobile che da web: `User::activeGroup()`/`roleIn()` eseguivano una query al DB ad ogni chiamata, richiamati internamente da ogni scope `forCurrentUser()`/`visibleToCurrentUser()` e da ogni controllo `@can` di riga nelle liste — una pagina con più righe arrivava a decine di query identiche solo per ritrovare sempre lo stesso gruppo/ruolo attivo. Memoizzati sull'istanza utente (segnalato da Mirko 2026-12-10).
+
 ## [v2.10.0] - 2026-12-10
 
 ### Fixed

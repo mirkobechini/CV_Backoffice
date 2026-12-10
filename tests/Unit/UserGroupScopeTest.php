@@ -5,6 +5,7 @@ namespace Tests\Unit;
 use App\Models\Group;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class UserGroupScopeTest extends TestCase
@@ -43,5 +44,35 @@ class UserGroupScopeTest extends TestCase
         $this->assertTrue($user->activeGroup()->is($groupA));
         $this->assertFalse($user->isCapo());
         $this->assertFalse($user->canManageData());
+    }
+
+    /**
+     * Una pagina con più controlli @can di riga richiama activeGroup()/
+     * roleIn() decine di volte sulla stessa istanza User nel corso di
+     * un'unica richiesta: senza memoizzazione, ciascuna chiamata era una
+     * query separata (segnalato da Mirko 2026-12-10, lentezza diffusa
+     * nelle pagine admin).
+     */
+    public function test_active_group_and_role_in_are_memoized_per_instance(): void
+    {
+        $group = Group::create(['name' => 'Gruppo A', 'invite_code' => 'EEEE5555']);
+        $user = User::factory()->create();
+        $group->addUser($user, Group::ROLE_CAPO);
+
+        DB::enableQueryLog();
+
+        for ($i = 0; $i < 5; $i++) {
+            $user->activeGroup();
+            $user->isCapo();
+            $user->isManager();
+            $user->canManageData();
+        }
+
+        $queryCount = count(DB::getQueryLog());
+        DB::disableQueryLog();
+
+        // Una sola query per activeGroup() e una per roleIn(), indipendentemente
+        // da quante volte vengono richiamati sopra.
+        $this->assertSame(2, $queryCount);
     }
 }
