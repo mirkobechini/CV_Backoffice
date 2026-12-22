@@ -2,6 +2,12 @@
 
 Tutte le modifiche significative a questo progetto saranno documentate in questo file.
 
+## [Unreleased]
+
+### Changed
+
+- Refactoring puro, nessun cambio di comportamento: `Searchable::scopeSearch()` aveva 5 livelli di annidamento, ridotti estraendo la condizione per singola colonna in `applySearchColumn()` (audit 2026-12-22).
+
 ## [v2.12.0] - 2026-12-22
 
 ### Security

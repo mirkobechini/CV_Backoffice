@@ -52,23 +52,29 @@ trait Searchable
         foreach ($terms as $term) {
             $query->where(function (Builder $q) use ($term, $searchable, $fulltextColumns) {
                 foreach ($searchable as $i => $column) {
-                    if (in_array($column, $fulltextColumns, true)) {
-                        // Già validato come identificatore sicuro sopra.
-                        // FULLTEXT MATCH (solo MySQL/MariaDB)
-                        if ($i === 0) {
-                            $q->whereRaw("MATCH ({$column}) AGAINST (? IN BOOLEAN MODE)", [$term.'*']);
-                        } else {
-                            $q->orWhereRaw("MATCH ({$column}) AGAINST (? IN BOOLEAN MODE)", [$term.'*']);
-                        }
-                    } else {
-                        // LIKE per colonne corte (VARCHAR breve)
-                        $method = $i === 0 ? 'where' : 'orWhere';
-                        $q->$method($column, 'like', '%'.$term.'%');
-                    }
+                    $this->applySearchColumn($q, $column, $term, $i === 0, $fulltextColumns);
                 }
             });
         }
 
         return $query;
+    }
+
+    /**
+     * Applica la condizione per una singola colonna/termine: MATCH...AGAINST
+     * per le colonne dichiarate fulltext (già validate come identificatori
+     * sicuri in scopeSearch()), LIKE per le altre.
+     */
+    private function applySearchColumn(Builder $q, string $column, string $term, bool $isFirst, array $fulltextColumns): void
+    {
+        if (in_array($column, $fulltextColumns, true)) {
+            $method = $isFirst ? 'whereRaw' : 'orWhereRaw';
+            $q->$method("MATCH ({$column}) AGAINST (? IN BOOLEAN MODE)", [$term.'*']);
+
+            return;
+        }
+
+        $method = $isFirst ? 'where' : 'orWhere';
+        $q->$method($column, 'like', '%'.$term.'%');
     }
 }
