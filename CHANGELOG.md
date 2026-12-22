@@ -8,6 +8,10 @@ Tutte le modifiche significative a questo progetto saranno documentate in questo
 
 - Refactoring puro, nessun cambio di comportamento: spezzati i file oltre la soglia di dimensione (standard anti-debito). `GenerateNotifications` ora è solo l'orchestratore, la logica di generazione eventi vive in `NotificationEventGenerator`; i test di `GroupControllerTest` e `GenerateNotificationsCommandTest` sono stati divisi per area funzionale.
 
+### Security
+
+- Aggiornate le dipendenze con vulnerabilità note segnalate da `composer audit` (audit sicurezza 2026-12-22): `laravel/framework` v13.45.0→v13.48.0 (chiude anche gli advisory transitivi su `symfony/*` e `guzzlehttp/guzzle`), `livewire/livewire` v4.4.8→v4.4.13, `mtdowling/jmespath.php` 2.9.2→2.11.0, `masterminds/html5` 2.11.0→2.13.0. `composer audit` ora non segnala più vulnerabilità.
+
 ## [v2.11.0] - 2026-12-10
 
 ### Fixed
