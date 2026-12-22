@@ -47,12 +47,16 @@
                                     @foreach ($capoGroups as $group)
                                         <div class="field" style="margin-bottom:10px;">
                                             <label>{{ $group->name }}</label>
-                                            <select name="successor_{{ $group->id }}" class="select">
+                                            <select name="successor_{{ $group->id }}"
+                                                class="select @error("successor_{$group->id}", 'userDeletion') is-invalid @enderror">
                                                 <option value="" disabled selected>{{ __('Seleziona un membro...') }}</option>
                                                 @foreach ($group->users()->where('users.id', '!=', auth()->id())->get() as $member)
                                                     <option value="{{ $member->id }}">{{ $member->name }} ({{ $member->email }})</option>
                                                 @endforeach
                                             </select>
+                                            @error("successor_{$group->id}", 'userDeletion')
+                                                <div class="field-error">{{ $message }}</div>
+                                            @enderror
                                         </div>
                                     @endforeach
                                 </div>
