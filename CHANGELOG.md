@@ -2,6 +2,12 @@
 
 Tutte le modifiche significative a questo progetto saranno documentate in questo file.
 
+## [Unreleased]
+
+### Changed
+
+- Refactoring puro, nessun cambio di comportamento: spezzati i file oltre la soglia di dimensione (standard anti-debito). `GenerateNotifications` ora è solo l'orchestratore, la logica di generazione eventi vive in `NotificationEventGenerator`; i test di `GroupControllerTest` e `GenerateNotificationsCommandTest` sono stati divisi per area funzionale.
+
 ## [v2.11.0] - 2026-12-10
 
 ### Fixed
