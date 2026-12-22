@@ -4,6 +4,10 @@ Tutte le modifiche significative a questo progetto saranno documentate in questo
 
 ## [Unreleased]
 
+### Security
+
+- Registro attività: la rotta era raggiungibile per URL diretto da qualunque membro base del gruppo, non solo capo/sottocapo, nonostante il link in nav fosse già nascosto. Aggiunto lo stesso controllo già usato in StatisticsController (audit sicurezza 2026-12-22).
+
 ### Fixed
 
 - Autoeliminazione account: un capo poteva eliminare il proprio account senza indicare un successore valido, lasciando il gruppo senza nessun capo per sempre se aveva altri membri. Ora un successore è obbligatorio in quel caso (audit sicurezza 2026-12-22).
