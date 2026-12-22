@@ -88,19 +88,44 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
-        // Se l'utente è capo di un gruppo, deve trasferire il ruolo a un altro membro
-        // prima di eliminare l'account (o confermare esplicitamente l'eliminazione).
+        // Se l'utente è capo di un gruppo CON ALTRI MEMBRI, un successore
+        // valido è obbligatorio, non solo un'opzione: senza questo
+        // controllo un successor_id assente o invalido veniva ignorato in
+        // silenzio e l'account eliminato comunque, lasciando il gruppo
+        // SENZA NESSUN CAPO per sempre (nessuno può più gestire inviti,
+        // ruoli, nome gruppo o date gomme stagionali) — lo stesso
+        // invariante è già protetto lato admin in GroupController
+        // (non si può rimuovere/retrocedere l'ultimo capo), qui mancava
+        // (audit sicurezza 2026-12-22). Se il gruppo non ha altri membri,
+        // non c'è nessun successore possibile: l'eliminazione procede e il
+        // gruppo resta vuoto, non orfano di membri attivi.
         $capoGroups = $user->groups()->wherePivot('role', Group::ROLE_CAPO)->get();
+        $successors = [];
 
         foreach ($capoGroups as $group) {
-            $successorId = $request->input("successor_{$group->id}");
+            $hasOtherMembers = $group->users()->where('users.id', '!=', $user->id)->exists();
 
-            if ($successorId) {
-                $successor = User::find($successorId);
-                if ($successor && $group->users()->where('users.id', $successorId)->exists()) {
-                    $group->setUserRole($successor, Group::ROLE_CAPO);
-                }
+            if (! $hasOtherMembers) {
+                continue;
             }
+
+            $successorId = $request->input("successor_{$group->id}");
+            $successor = $successorId
+                ? $group->users()->where('users.id', $successorId)->first()
+                : null;
+
+            if (! $successor) {
+                return back()->withErrors(
+                    ["successor_{$group->id}" => __('Seleziona un membro a cui trasferire il ruolo capo per :group.', ['group' => $group->name])],
+                    'userDeletion'
+                );
+            }
+
+            $successors[] = [$group, $successor];
+        }
+
+        foreach ($successors as [$group, $successor]) {
+            $group->setUserRole($successor, Group::ROLE_CAPO);
         }
 
         Auth::logout();

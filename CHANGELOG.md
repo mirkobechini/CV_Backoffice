@@ -4,6 +4,10 @@ Tutte le modifiche significative a questo progetto saranno documentate in questo
 
 ## [Unreleased]
 
+### Fixed
+
+- Autoeliminazione account: un capo poteva eliminare il proprio account senza indicare un successore valido, lasciando il gruppo senza nessun capo per sempre se aveva altri membri. Ora un successore è obbligatorio in quel caso (audit sicurezza 2026-12-22).
+
 ### Changed
 
 - Refactoring puro, nessun cambio di comportamento: spezzati i file oltre la soglia di dimensione (standard anti-debito). `GenerateNotifications` ora è solo l'orchestratore, la logica di generazione eventi vive in `NotificationEventGenerator`; i test di `GroupControllerTest` e `GenerateNotificationsCommandTest` sono stati divisi per area funzionale.
