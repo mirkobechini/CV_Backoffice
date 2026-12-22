@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Group;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -95,5 +96,70 @@ class ProfileTest extends TestCase
             ->assertRedirect('/profile');
 
         $this->assertNotNull($user->fresh());
+    }
+
+    public function test_sole_capo_cannot_delete_account_without_a_successor_when_group_has_other_members(): void
+    {
+        // Bug reale (audit sicurezza 2026-12-22): senza questo controllo,
+        // un successor_id assente/invalido veniva ignorato in silenzio e
+        // l'account eliminato comunque, lasciando il gruppo senza nessun
+        // capo per sempre.
+        $capo = User::factory()->create();
+        $group = Group::create(['name' => 'Gruppo A', 'invite_code' => 'AAAA1111']);
+        $group->addUser($capo, Group::ROLE_CAPO);
+        $member = User::factory()->create();
+        $group->addUser($member, Group::ROLE_MEMBER);
+
+        $response = $this
+            ->actingAs($capo)
+            ->from('/profile')
+            ->delete('/profile', ['password' => 'password']);
+
+        $response
+            ->assertSessionHasErrorsIn('userDeletion', "successor_{$group->id}")
+            ->assertRedirect('/profile');
+
+        $this->assertNotNull($capo->fresh());
+        $this->assertSame(Group::ROLE_CAPO, $capo->roleIn($group->fresh()));
+    }
+
+    public function test_sole_capo_can_delete_account_after_selecting_a_valid_successor(): void
+    {
+        $capo = User::factory()->create();
+        $group = Group::create(['name' => 'Gruppo A', 'invite_code' => 'AAAA1111']);
+        $group->addUser($capo, Group::ROLE_CAPO);
+        $member = User::factory()->create();
+        $group->addUser($member, Group::ROLE_MEMBER);
+
+        $response = $this
+            ->actingAs($capo)
+            ->delete('/profile', [
+                'password' => 'password',
+                "successor_{$group->id}" => $member->id,
+            ]);
+
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/');
+
+        $this->assertNull($capo->fresh());
+        $this->assertSame(Group::ROLE_CAPO, $member->roleIn($group->fresh()));
+    }
+
+    public function test_capo_can_delete_account_without_successor_when_sole_member_of_group(): void
+    {
+        $capo = User::factory()->create();
+        $group = Group::create(['name' => 'Gruppo A', 'invite_code' => 'AAAA1111']);
+        $group->addUser($capo, Group::ROLE_CAPO);
+
+        $response = $this
+            ->actingAs($capo)
+            ->delete('/profile', ['password' => 'password']);
+
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/');
+
+        $this->assertNull($capo->fresh());
     }
 }

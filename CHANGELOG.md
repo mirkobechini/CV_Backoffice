@@ -2,6 +2,12 @@
 
 Tutte le modifiche significative a questo progetto saranno documentate in questo file.
 
+## [Unreleased]
+
+### Fixed
+
+- Autoeliminazione account: un capo poteva eliminare il proprio account senza indicare un successore valido, lasciando il gruppo senza nessun capo per sempre se aveva altri membri. Ora un successore è obbligatorio in quel caso (audit sicurezza 2026-12-22).
+
 ## [v2.11.0] - 2026-12-10
 
 ### Fixed
