@@ -44,6 +44,15 @@ class ActivityLogController extends Controller
      */
     public function index(Request $request)
     {
+        // Il link in nav è già nascosto ai membri base (@if ($isManager) in
+        // admin/partials/header.blade.php), ma senza questo controllo la
+        // rotta restava raggiungibile per URL diretto da chiunque — stesso
+        // controllo già usato in StatisticsController (audit sicurezza
+        // 2026-12-22).
+        if (! $request->user()->canManageData()) {
+            abort(403);
+        }
+
         $query = Activity::with('causer')->latest();
         $this->scopeToActiveGroup($query);
 

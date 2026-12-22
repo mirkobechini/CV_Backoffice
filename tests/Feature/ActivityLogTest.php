@@ -146,6 +146,22 @@ class ActivityLogTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
+    public function test_base_member_cannot_access_activity_log(): void
+    {
+        // Bug reale (audit sicurezza 2026-12-22): il link in nav era già
+        // nascosto ai membri base, ma la rotta restava raggiungibile per
+        // URL diretto da chiunque, senza nessun controllo lato server.
+        $capo = User::factory()->create();
+        $group = $this->defaultGroup();
+        $group->addUser($capo, Group::ROLE_CAPO);
+        $member = User::factory()->create();
+        $group->addUser($member, Group::ROLE_MEMBER);
+
+        $response = $this->actingAs($member)->get(route('admin.activity-log.index'));
+
+        $response->assertForbidden();
+    }
+
     public function test_property_rows_builds_before_after_diff_for_updates(): void
     {
         $properties = new Collection([
@@ -306,9 +322,14 @@ class ActivityLogTest extends TestCase
 
     public function test_user_without_active_group_sees_no_activity(): void
     {
-        // Fail closed: nessun gruppo attivo deve mostrare nessuna
-        // attività, mai tutte quelle esistenti.
+        // Fail closed: un gruppo attivo diverso da quello dell'attività non
+        // deve mostrarla, mai tutte quelle esistenti. Il manager è capo di
+        // un ALTRO gruppo (non quello del veicolo) per restare autorizzato
+        // ad accedere alla pagina (vedi canManageData(), audit sicurezza
+        // 2026-12-22) pur senza un gruppo attivo in comune con l'attività.
         $user = User::factory()->create();
+        $ownGroup = Group::create(['name' => 'Gruppo del manager', 'invite_code' => Group::generateInviteCode()]);
+        $ownGroup->addUser($user, Group::ROLE_CAPO);
         $group = $this->defaultGroup();
         $vehicle = $this->vehicle($group);
 
