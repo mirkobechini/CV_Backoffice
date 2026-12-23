@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasVehicleGroupScoping;
+use App\Models\Concerns\RecordsSyncTombstones;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -11,7 +12,7 @@ use Spatie\Activitylog\Support\LogOptions;
 
 class Equipment extends Model
 {
-    use HasActivity, HasVehicleGroupScoping;
+    use HasActivity, HasVehicleGroupScoping, RecordsSyncTombstones;
 
     public function getActivitylogOptions(): LogOptions
     {
@@ -343,5 +344,10 @@ class Equipment extends Model
     public function maintenanceRecords()
     {
         return $this->belongsToMany(EquipmentMaintenanceRecord::class, 'equipment_maintenance_record_equipment');
+    }
+
+    public function syncResource(): string
+    {
+        return 'equipment';
     }
 }

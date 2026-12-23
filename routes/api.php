@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DeadlineController;
 use App\Http\Controllers\Api\IssueController;
 use App\Http\Controllers\Api\MaintenanceRecordController;
+use App\Http\Controllers\Api\V1\SyncController;
 use App\Http\Controllers\Api\VehicleController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,4 +35,6 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
 
     Route::get('/maintenance-records', [MaintenanceRecordController::class, 'index']);
     Route::get('/maintenance-records/{maintenanceRecord}', [MaintenanceRecordController::class, 'show']);
+
+    Route::get('/v1/sync/{resource}', [SyncController::class, 'show'])->name('api.v1.sync');
 });

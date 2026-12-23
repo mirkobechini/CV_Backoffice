@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasVehicleGroupScoping;
+use App\Models\Concerns\RecordsSyncTombstones;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -12,7 +13,7 @@ use Spatie\Activitylog\Support\LogOptions;
 
 class MaintenanceRecord extends Model
 {
-    use HasActivity, HasVehicleGroupScoping, SoftDeletes;
+    use HasActivity, HasVehicleGroupScoping, RecordsSyncTombstones, SoftDeletes;
 
     public function getActivitylogOptions(): LogOptions
     {
@@ -209,5 +210,10 @@ class MaintenanceRecord extends Model
                     });
             })
             ->first();
+    }
+
+    public function syncResource(): string
+    {
+        return 'maintenance-records';
     }
 }

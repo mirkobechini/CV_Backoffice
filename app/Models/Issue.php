@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasVehicleGroupScoping;
+use App\Models\Concerns\RecordsSyncTombstones;
 use App\Models\Concerns\Searchable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +13,7 @@ use Spatie\Activitylog\Support\LogOptions;
 
 class Issue extends Model
 {
-    use HasActivity, HasVehicleGroupScoping, Searchable, SoftDeletes;
+    use HasActivity, HasVehicleGroupScoping, RecordsSyncTombstones, Searchable, SoftDeletes;
 
     public function getActivitylogOptions(): LogOptions
     {
@@ -188,5 +189,10 @@ class Issue extends Model
         return $allArrived
             ? ['label' => __('Pezzi arrivati'), 'color' => 'green']
             : ['label' => __('Pezzi in attesa'), 'color' => 'yellow'];
+    }
+
+    public function syncResource(): string
+    {
+        return 'issues';
     }
 }

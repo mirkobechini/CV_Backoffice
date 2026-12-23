@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasVehicleGroupScoping;
+use App\Models\Concerns\RecordsSyncTombstones;
 use App\Models\Concerns\Searchable;
 use App\Services\DeadlineDueDateCalculator;
 use App\Services\DeadlineLabelFormatter;
@@ -19,7 +20,7 @@ use Spatie\Activitylog\Support\LogOptions;
 
 class Deadline extends Model
 {
-    use HasActivity, HasVehicleGroupScoping, Searchable, SoftDeletes;
+    use HasActivity, HasVehicleGroupScoping, RecordsSyncTombstones, Searchable, SoftDeletes;
 
     /**
      * Cache dell'accessor automatic_status per evitare query ripetute
@@ -372,5 +373,10 @@ class Deadline extends Model
     public static function calculateTagliandoDueDateForVehicle(Vehicle $vehicle, ?int $excludeDeadlineId = null): ?Carbon
     {
         return DeadlineDueDateCalculator::calculateTagliandoDueDateForVehicle($vehicle, $excludeDeadlineId);
+    }
+
+    public function syncResource(): string
+    {
+        return 'deadlines';
     }
 }

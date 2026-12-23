@@ -2,6 +2,12 @@
 
 Tutte le modifiche significative a questo progetto saranno documentate in questo file.
 
+## [v2.14.0] - 2026-12-23
+
+### Added
+
+- API di sincronizzazione a delta per l'app mobile (sola lettura): `GET /api/v1/sync/{vehicles|deadlines|issues|equipment|maintenance-records}?since=&limit=`. Restituisce solo i record cambiati dopo un cursore opaco, le cancellazioni (`deleted`, anche per record usciti dal gruppo dell'utente o hard delete) e risponde `410` se il cursore è invalido, scaduto o di un altro gruppo. Tabella `sync_tombstones` con pulizia giornaliera (`sync:prune-tombstones`, conservazione 90 giorni) (issue-759).
+
 ## [v2.13.0] - 2026-12-22
 
 ### Changed

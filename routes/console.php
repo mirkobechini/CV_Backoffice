@@ -44,3 +44,7 @@ Schedule::command('app:verify-backup')
 Schedule::command('app:prune-backups')
     ->dailyAt('3:30')
     ->onFailure(fn () => Log::error('Scheduler: app:prune-backups è terminato con un errore.'));
+
+Schedule::command('sync:prune-tombstones')
+    ->dailyAt('3:45')
+    ->onFailure(fn () => Log::error('Scheduler: sync:prune-tombstones è terminato con un errore.'));
