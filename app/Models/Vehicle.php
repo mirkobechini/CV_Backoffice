@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\HasEquipmentRequirements;
 use App\Models\Concerns\HasFuelAndTireAttributes;
+use App\Models\Concerns\RecordsSyncTombstones;
 use App\Models\Concerns\Searchable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -15,7 +16,7 @@ use Spatie\Activitylog\Support\LogOptions;
 
 class Vehicle extends Model
 {
-    use HasActivity, HasEquipmentRequirements, HasFuelAndTireAttributes, Searchable, SoftDeletes;
+    use HasActivity, HasEquipmentRequirements, HasFuelAndTireAttributes, RecordsSyncTombstones, Searchable, SoftDeletes;
 
     public const TIMING_BELT_TYPE_CHAIN = 'chain';
 
@@ -282,4 +283,14 @@ class Vehicle extends Model
         'cinghia' => Deadline::TYPE_CINGHIA,
         'tagliando' => Deadline::TYPE_TAGLIANDO,
     ];
+
+    public function syncResource(): string
+    {
+        return 'vehicles';
+    }
+
+    public function syncGroupId(array $attrs): ?int
+    {
+        return $attrs['group_id'] ?? null;
+    }
 }
