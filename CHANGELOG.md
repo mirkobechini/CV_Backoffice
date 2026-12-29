@@ -2,6 +2,12 @@
 
 Tutte le modifiche significative a questo progetto saranno documentate in questo file.
 
+## [Unreleased]
+
+### Security
+
+- Aggiornate le dipendenze vulnerabili: `livewire/livewire` 4.4.14 (critica, esecuzione di codice remoto, bloccava il deploy), `egulias/email-validator` 4.0.7, `league/commonmark` 2.12.1, `masterminds/html5` 2.15.1, `nesbot/carbon` 3.17.0, `nette/utils` 4.1.7 (issue-766).
+
 ## [v2.15.0] - 2026-12-29
 
 ### Added
