@@ -62,7 +62,7 @@
                         <option value="" disabled selected>{{ __("Seleziona un'officina") }}</option>
                         @foreach ($providers as $provider)
                             <option value="{{ $provider->id }}"
-                                {{ old('provider_id') == $provider->id ? 'selected' : '' }}>
+                                {{ old('provider_id', $preset?->provider_id) == $provider->id ? 'selected' : '' }}>
                                 {{ $provider->name }}</option>
                         @endforeach
                     </select>
@@ -76,7 +76,7 @@
             <div class="form-section" style="margin-bottom:0;">
                 <h2><span class="num">3</span> {{ __('Dettagli appuntamento') }}</h2>
                 <div class="row2">
-                    <x-form.date-input name="appointment_date" label="{{ __('Data appuntamento') }}" required />
+                    <x-form.date-input name="appointment_date" label="{{ __('Data appuntamento') }}" :value="$preset ? today()->toDateString() : null" required />
                     <x-form.time-input name="appointment_time" label="{{ __('Orario (facoltativo)') }}" />
                     <div class="field">
                         <label for="activity_type">{{ __('Tipo attività') }}</label>
@@ -99,7 +99,7 @@
 
                 <div class="row2">
                     <div class="field">
-                        <x-form.date-input name="return_date" label="{{ __('Data restituzione veicolo') }}" />
+                        <x-form.date-input name="return_date" label="{{ __('Data restituzione veicolo') }}" :value="$preset?->same_day_return ? today()->toDateString() : null" />
                         <div class="hint">{{ __("Compila per segnare l'appuntamento come completato.") }}</div>
                     </div>
                     <div class="field">
@@ -119,7 +119,7 @@
                 <div class="field">
                     <label for="cost">{{ __('Costo (€)') }}</label>
                     <input type="number" step="0.01" class="input @error('cost') is-invalid @enderror"
-                        id="cost" name="cost" value="{{ old('cost') }}" min="0" placeholder="es. 120.00" aria-describedby="cost-error">
+                        id="cost" name="cost" value="{{ old('cost', $preset?->cost) }}" min="0" placeholder="es. 120.00" aria-describedby="cost-error">
                     @error('cost')
                         <div class="field-error" id="cost-error">{{ $message }}</div>
                         @enderror
@@ -127,7 +127,7 @@
                 <div class="field" style="margin-bottom:0;">
                     <label for="notes">{{ __('Note') }}</label>
                     <textarea class="input @error('notes') is-invalid @enderror" id="notes" name="notes"
-                        rows="3" placeholder="{{ __('Annotazioni facoltative su questo appuntamento...') }}" aria-describedby="notes-error">{{ old('notes') }}</textarea>
+                        rows="3" placeholder="{{ __('Annotazioni facoltative su questo appuntamento...') }}" aria-describedby="notes-error">{{ old('notes', $preset?->notes) }}</textarea>
                     @error('notes')
                         <div class="field-error" id="notes-error">{{ $message }}</div>
                         @enderror

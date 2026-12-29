@@ -155,6 +155,12 @@
             <i class="fa-solid fa-calendar-check"></i><span>{{ __('Appuntamenti') }}</span>
         </a>
         @if ($isManager)
+            <a class="sidebar-link {{ request()->routeIs('admin.appointment-presets.*') ? 'active' : '' }}"
+                href="{{ route('admin.appointment-presets.index') }}" title="{{ __('Preset appuntamenti') }}">
+                <i class="fa-solid fa-bolt"></i><span>{{ __('Preset appuntamenti') }}</span>
+            </a>
+        @endif
+        @if ($isManager)
             <a class="sidebar-link {{ request()->routeIs('admin.deadlines.*') ? 'active' : '' }}"
                 href="{{ route('admin.deadlines.index') }}" title="{{ __('Scadenze') }}">
                 <i class="fa-solid fa-clock"></i><span>{{ __('Scadenze') }}</span>
@@ -314,6 +320,7 @@
             @can('create', \App\Models\MaintenanceRecord::class)
                 <a href="{{ route('admin.maintenance-records.create') }}"><i class="fa-solid fa-calendar-check"></i>
                     {{ __('Nuovo appuntamento') }}</a>
+                <x-admin.appointment-preset-links variant="bottom-nav" />
             @endcan
             @can('create', \App\Models\EquipmentIssue::class)
                 <a href="{{ route('admin.equipment-issues.create') }}"><i class="fa-solid fa-screwdriver-wrench"></i>

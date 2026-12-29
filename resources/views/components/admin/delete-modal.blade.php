@@ -35,6 +35,11 @@
             'route' => 'admin.equipment-maintenance-records.destroy',
             'parameter' => 'equipmentMaintenanceRecord',
         ],
+        'appointmentpreset' => [
+            'label' => 'preset appuntamento',
+            'route' => 'admin.appointment-presets.destroy',
+            'parameter' => 'appointmentPreset',
+        ],
         'vehicletype' => [
             'label' => 'tipo veicolo',
             'route' => 'admin.vehicle-types.destroy',
