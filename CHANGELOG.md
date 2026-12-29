@@ -2,6 +2,12 @@
 
 Tutte le modifiche significative a questo progetto saranno documentate in questo file.
 
+## [Unreleased]
+
+### Added
+
+- Preset appuntamenti: pagina di gestione per capo/sottocapo (nome, tipo attività, officina, costo, note, rientro in giornata) e voci rapide nel menu "Nuovo appuntamento" (lista appuntamenti, dashboard, menu + mobile) che precompilano il form con data di oggi (issue-764).
+
 ## [v2.14.0] - 2026-12-23
 
 ### Added

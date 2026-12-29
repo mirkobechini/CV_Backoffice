@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\Admin\AppointmentPresetController;
 use App\Http\Controllers\Admin\DeadlineController;
 use App\Http\Controllers\Admin\DocumentStatusController;
 use App\Http\Controllers\Admin\EquipmentCollaudoController;
@@ -197,6 +198,9 @@ Route::middleware(['auth', 'verified', 'throttle:admin-mutations'])
 
         Route::resource('maintenance-records', MaintenanceRecordController::class)
             ->parameters(['maintenance-records' => 'maintenanceRecord']);
+        Route::resource('appointment-presets', AppointmentPresetController::class)
+            ->parameters(['appointment-presets' => 'appointmentPreset'])
+            ->except('show');
         Route::resource('vehicle-types', VehicleTypeController::class)
             ->parameters(['vehicle-types' => 'vehicleType']);
         Route::resource('equipment-types', EquipmentTypeController::class)

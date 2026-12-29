@@ -8,6 +8,7 @@ use App\Http\Controllers\Concerns\ValidatesBackUrl;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreMaintenanceRecordRequest;
 use App\Http\Requests\UpdateMaintenanceRecordRequest;
+use App\Models\AppointmentPreset;
 use App\Models\Deadline;
 use App\Models\Issue;
 use App\Models\MaintenanceRecord;
@@ -174,11 +175,18 @@ class MaintenanceRecordController extends Controller
             $preselectedActivityType = $rawActivityType;
         }
 
+        $preset = ($pid = $request->query('preset')) && is_scalar($pid) && ctype_digit((string) $pid)
+            ? AppointmentPreset::find((int) $pid)
+            : null;
+        if ($preset) {
+            $preselectedActivityType = $preset->activity_type;
+        }
+
         // La view usa old(..., $preselected...) così old() ha priorità
         // dopo un errore validazione, altrimenti usa le preselezioni.
         return view(
             'admin.maintenance-records.create',
-            $this->formDataService->forCreate() + compact('preselectedIssueId', 'preselectedVehicleId', 'preselectedActivityType')
+            $this->formDataService->forCreate() + compact('preselectedIssueId', 'preselectedVehicleId', 'preselectedActivityType', 'preset')
         );
     }
 

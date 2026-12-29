@@ -93,9 +93,28 @@
                         : route('admin.maintenance-records.create');
                 @endphp
                 @can('create', \App\Models\MaintenanceRecord::class)
-                    <a href="{{ $createUrl }}" class="btn primary page-header-quick-add">
-                        <i class="fa-solid fa-plus"></i> {{ $isCarWashView ? __('Nuovo lavaggio') : __('Nuovo appuntamento') }}
-                    </a>
+                    @php $presets = $isCarWashView ? collect() : \App\Models\AppointmentPreset::ordered()->get(); @endphp
+                    @if ($presets->isEmpty())
+                        <a href="{{ $createUrl }}" class="btn primary page-header-quick-add">
+                            <i class="fa-solid fa-plus"></i> {{ $isCarWashView ? __('Nuovo lavaggio') : __('Nuovo appuntamento') }}
+                        </a>
+                    @else
+                        <div class="dropdown page-header-quick-add">
+                            <button type="button" class="btn primary" data-bs-toggle="dropdown" data-bs-auto-close="true"
+                                aria-expanded="false">
+                                <i class="fa-solid fa-plus"></i> {{ __('Nuovo appuntamento') }}
+                                <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{{ $createUrl }}">{{ __('Appuntamento vuoto') }}</a></li>
+                                @foreach ($presets as $preset)
+                                    <li><a class="dropdown-item"
+                                            href="{{ route('admin.maintenance-records.create', ['preset' => $preset->id, 'back' => url()->full()]) }}"><i
+                                                class="fa-solid fa-bolt"></i> {{ $preset->name }}</a></li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
                 @endcan
             </div>
         </div>
