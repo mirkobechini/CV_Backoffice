@@ -2,7 +2,7 @@
 
 Tutte le modifiche significative a questo progetto saranno documentate in questo file.
 
-## [Unreleased]
+## [v2.15.0] - 2026-12-29
 
 ### Added
 
