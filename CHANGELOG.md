@@ -2,6 +2,12 @@
 
 Tutte le modifiche significative a questo progetto saranno documentate in questo file.
 
+## [Unreleased]
+
+### Changed
+
+- Documentazione: ADR dell'app mobile aggiornato (esito spike, repo separato, distribuzione a fasi, requisiti sicurezza e store) (issue-761).
+
 ## [v2.14.0] - 2026-12-23
 
 ### Added
