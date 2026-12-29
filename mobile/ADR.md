@@ -47,6 +47,7 @@ Trappole: le route native non devono usare `/` o `/login` (sostituiscono le web)
 - Costi indicativi: Apple Developer $99/anno, SecureStorage $49, Scanner $49, push Firebase $99, Bifrost da ~$10/mese (da verificare).
 - `nativephp/mobile-ui` è 0.x, NativePHP con minor ravvicinate: fissare versioni, leggere changelog.
 - Plugin con minimi OS dichiarati iOS 18.2 / Android 26: verificare compatibilità col parco dispositivi dei volontari.
+- Nome pubblico: **SaruFleet** (scelto 2026-12-29; da verificare disponibilità su Play Store/App Store prima della fase 3).
 - Identificativo app (`NATIVEPHP_APP_ID`) **definitivo** una volta pubblicata: da scegliere prima della fase 2 (quello dello spike è provvisorio).
 - Firma: keystore proprio per gli APK (stessa chiave + `NATIVEPHP_APP_VERSION_CODE` crescente per aggiornare sopra); per Play usare Play App Signing (chiave di upload separata). Keystore fuori dai repo, con backup.
 - Segui AGENTS.md: UI in italiano con i18n (`supported_locales`), tema arancione/Saru, nessun segreto nel bundle, `.specs/` non committata.
