@@ -9,54 +9,70 @@ use Illuminate\Support\Collection;
 
 class FuelForecastService
 {
-    private const MIN_DATES = 3;
-
     private const MAX_INTERVALS = 6;
 
+    // Usato solo se nessun veicolo del gruppo ha ancora due rifornimenti.
+    private const DEFAULT_INTERVAL = 14;
+
+    private const STALE_DAYS = 30;
+
     /**
-     * Veicoli del gruppo attivo con rifornimento previsto entro $within giorni
-     * (negativo = in ritardo), dal più urgente.
+     * due: veicoli stimati a metà serbatoio entro $within giorni (negativo = già oltre).
+     * stale: veicoli senza rifornimenti da tanto o mai registrati.
      *
-     * @return Collection<int, array{vehicle: Vehicle, last: Carbon, every: int, days_left: int}>
+     * @return array{due: Collection, stale: Collection}
      */
-    public function upcoming(int $within = 3): Collection
+    public function forecast(int $within = 1): array
     {
         $dates = FuelLog::forCurrentUser()
-            ->where('log_date', '>=', Carbon::today()->subYear())
             ->orderBy('log_date')
             ->get(['vehicle_id', 'log_date'])
             ->groupBy('vehicle_id')
-            ->map(fn ($logs) => $logs->pluck('log_date')->unique(fn ($d) => $d->toDateString())->values())
-            ->filter(fn ($d) => $d->count() >= self::MIN_DATES);
+            ->map(fn ($logs) => $logs->pluck('log_date')->unique(fn ($d) => $d->toDateString())->values());
 
-        return Vehicle::forCurrentUser()
-            ->whereIn('id', $dates->keys())
+        $own = $dates->map(fn (Collection $d) => $this->interval($d))->filter();
+        $fleet = (int) round($own->median() ?? self::DEFAULT_INTERVAL);
+
+        $rows = Vehicle::forCurrentUser()
+            ->orderBy('internal_code')
             ->get(['id', 'internal_code', 'license_plate'])
-            ->map(fn (Vehicle $v) => $this->forecast($v, $dates[$v->id]))
-            ->filter(fn ($row) => $row && $row['days_left'] <= $within)
-            ->sortBy('days_left')
-            ->values();
+            ->map(fn (Vehicle $v) => $this->row($v, $dates->get($v->id)?->last(), $own->get($v->id), $fleet));
+
+        [$stale, $active] = $rows->partition(fn ($r) => $r['stale']);
+
+        return [
+            'due' => $active->filter(fn ($r) => $r['days_left'] <= $within)->sortBy('days_left')->values(),
+            'stale' => $stale->sortByDesc(fn ($r) => $r['days_since'] ?? PHP_INT_MAX)->values(),
+        ];
     }
 
-    private function forecast(Vehicle $v, Collection $dates): ?array
+    private function interval(Collection $dates): ?int
     {
-        $recent = $dates->slice(-(self::MAX_INTERVALS + 1))->values();
-        // Mediana e non media: una pausa lunga (fermo in officina) non sposta la stima.
-        $every = max(1, (int) round($recent->skip(1)
-            ->map(fn (Carbon $d, int $i) => $recent[$i - 1]->diffInDays($d))
-            ->median()));
-        $last = $recent->last();
-
-        // Silenzio molto oltre l'abitudine: mezzo fermo o dati non più registrati.
-        if ($last->diffInDays(Carbon::today()) > max(30, $every * 3)) {
+        if ($dates->count() < 2) {
             return null;
         }
+
+        $recent = $dates->slice(-(self::MAX_INTERVALS + 1))->values();
+
+        // Mediana e non media: una pausa lunga (fermo in officina) non sposta la stima.
+        return max(1, (int) round($recent->skip(1)
+            ->map(fn (Carbon $d, int $i) => $recent[$i - 1]->diffInDays($d))
+            ->median()));
+    }
+
+    private function row(Vehicle $v, ?Carbon $last, ?int $own, int $fleet): array
+    {
+        $every = $own ?? $fleet;
+        $since = $last ? (int) $last->diffInDays(Carbon::today()) : null;
 
         return [
             'vehicle' => $v,
             'last' => $last,
             'every' => $every,
-            'days_left' => (int) Carbon::today()->diffInDays($last->copy()->addDays($every), false),
+            'from_fleet' => $own === null,
+            'days_since' => $since,
+            'days_left' => $since === null ? null : (int) ceil($every / 2) - $since,
+            'stale' => $since === null || $since > max(self::STALE_DAYS, $every * 3),
         ];
     }
 }

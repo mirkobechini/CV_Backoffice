@@ -49,41 +49,63 @@ class DashboardFuelForecastTest extends TestCase
         return $v;
     }
 
-    private function forecast()
+    private function forecast(): array
     {
-        return app(FuelForecastService::class)->upcoming();
+        return app(FuelForecastService::class)->forecast();
     }
 
-    public function test_due_vehicle_is_estimated_from_median_interval(): void
+    public function test_half_tank_is_half_of_median_interval(): void
     {
-        $v = $this->vehicleRefueled([60, 22, 15, 8]);
+        $v = $this->vehicleRefueled([60, 25, 15, 5]);
 
-        $row = $this->forecast()->sole();
+        $row = $this->forecast()['due']->sole();
 
         $this->assertSame($v->id, $row['vehicle']->id);
-        $this->assertSame(7, $row['every']);
-        $this->assertSame(-1, $row['days_left']);
+        $this->assertSame(10, $row['every']);
+        $this->assertSame(0, $row['days_left']);
     }
 
     public function test_recently_refueled_vehicle_is_not_listed(): void
     {
         $this->vehicleRefueled([21, 11, 1]);
 
-        $this->assertCount(0, $this->forecast());
+        $f = $this->forecast();
+        $this->assertCount(0, $f['due']);
+        $this->assertCount(0, $f['stale']);
     }
 
-    public function test_needs_three_distinct_dates(): void
+    public function test_single_refuel_uses_fleet_interval(): void
     {
-        $this->vehicleRefueled([14, 7, 7]);
+        $this->vehicleRefueled([21, 11, 1]);
+        $v = $this->vehicleRefueled([7]);
 
-        $this->assertCount(0, $this->forecast());
+        $row = $this->forecast()['due']->sole();
+
+        $this->assertSame($v->id, $row['vehicle']->id);
+        $this->assertTrue($row['from_fleet']);
+        $this->assertSame(10, $row['every']);
+        $this->assertSame(-2, $row['days_left']);
     }
 
-    public function test_long_silent_vehicle_is_ignored(): void
+    public function test_single_refuel_without_fleet_data_uses_default(): void
     {
-        $this->vehicleRefueled([74, 67, 60]);
+        $this->vehicleRefueled([7]);
 
-        $this->assertCount(0, $this->forecast());
+        $row = $this->forecast()['due']->sole();
+
+        $this->assertSame(14, $row['every']);
+        $this->assertSame(0, $row['days_left']);
+    }
+
+    public function test_long_silent_and_never_refueled_are_listed_apart(): void
+    {
+        $old = $this->vehicleRefueled([74, 67, 60]);
+        $never = $this->vehicleRefueled([]);
+
+        $f = $this->forecast();
+
+        $this->assertCount(0, $f['due']);
+        $this->assertSame([$never->id, $old->id], $f['stale']->pluck('vehicle.id')->all());
     }
 
     public function test_other_group_is_excluded(): void
@@ -91,20 +113,22 @@ class DashboardFuelForecastTest extends TestCase
         $other = Group::create(['name' => 'Altro', 'invite_code' => 'ZZZZ9999']);
         $this->vehicleRefueled([21, 14, 7], $other->id);
 
-        $this->assertCount(0, $this->forecast());
+        $f = $this->forecast();
+        $this->assertCount(0, $f['due']);
+        $this->assertCount(0, $f['stale']);
     }
 
     public function test_dashboard_shows_card_and_refreshes_after_new_log(): void
     {
-        $v = $this->vehicleRefueled([21, 14, 7]);
+        $v = $this->vehicleRefueled([24, 14, 5]);
 
-        $this->get(route('dashboard'))->assertOk()->assertSee('Rifornimenti previsti')->assertSee('oggi');
+        $this->get(route('dashboard'))->assertOk()->assertSee('Rifornimenti previsti')->assertSee('a metà oggi');
 
         FuelLog::create([
             'vehicle_id' => $v->id, 'fuel_type' => 'diesel', 'log_date' => today(),
             'liters' => 40, 'cost_total' => 70,
         ]);
 
-        $this->get(route('dashboard'))->assertSee('Nessun rifornimento previsto');
+        $this->get(route('dashboard'))->assertSee('Nessun mezzo a metà serbatoio');
     }
 }

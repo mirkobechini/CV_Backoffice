@@ -168,7 +168,7 @@ class DashboardController extends Controller
             // (nessun chilometraggio/rifornimento negli ultimi 30 giorni).
             $staleVehiclesCount = $fleetUsageStatisticsService->staleVehicles()->count();
 
-            $fuelForecast = $fuelForecastService->upcoming();
+            $fuelForecast = $fuelForecastService->forecast();
 
             return compact(
                 'totalVehicles',
