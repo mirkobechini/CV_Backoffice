@@ -11,6 +11,7 @@ use App\Models\MaintenanceRecord;
 use App\Models\Vehicle;
 use App\Services\DashboardCache;
 use App\Services\FleetUsageStatisticsService;
+use App\Services\FuelForecastService;
 use App\Services\TireSeasonService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -20,7 +21,7 @@ class DashboardController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(TireSeasonService $tireSeasonService, FleetUsageStatisticsService $fleetUsageStatisticsService)
+    public function index(TireSeasonService $tireSeasonService, FleetUsageStatisticsService $fleetUsageStatisticsService, FuelForecastService $fuelForecastService)
     {
         // La cache va segmentata per gruppo: quasi nessuna delle query sotto
         // era filtrata per gruppo (solo incompleteVehicles lo era), e la
@@ -32,7 +33,7 @@ class DashboardController extends Controller
         $groupId = $activeGroup?->id;
         $cacheKey = DashboardCache::key($groupId);
 
-        $data = Cache::remember($cacheKey, 300, function () use ($groupId, $activeGroup, $tireSeasonService, $fleetUsageStatisticsService) {
+        $data = Cache::remember($cacheKey, 300, function () use ($groupId, $activeGroup, $tireSeasonService, $fleetUsageStatisticsService, $fuelForecastService) {
             // Riusata anche per carWashMissingVehicles sotto: evita una
             // seconda query identica per lo stesso insieme di veicoli.
             $groupVehicles = Vehicle::forCurrentUser()->with('lastCarWash')->get(['id', 'internal_code', 'license_plate']);
@@ -167,6 +168,8 @@ class DashboardController extends Controller
             // (nessun chilometraggio/rifornimento negli ultimi 30 giorni).
             $staleVehiclesCount = $fleetUsageStatisticsService->staleVehicles()->count();
 
+            $fuelForecast = $fuelForecastService->upcoming();
+
             return compact(
                 'totalVehicles',
                 'openIssues',
@@ -189,7 +192,8 @@ class DashboardController extends Controller
                 'carWashTotal',
                 'carWashMissingVehicles',
                 'carWashWashedCount',
-                'staleVehiclesCount'
+                'staleVehiclesCount',
+                'fuelForecast'
             );
         });
 

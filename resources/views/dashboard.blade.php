@@ -142,6 +142,7 @@
                     :tire-season-next-switch="$tireSeasonNextSwitch"
                     :tire-season-compliant-count="$tireSeasonCompliantCount"
                     :tire-season-pending="$tireSeasonPending" :tire-season-overdue="$tireSeasonOverdue" />
+                <x-dashboard.fuel-forecast-card :fuel-forecast="$fuelForecast" />
                 <x-dashboard.car-wash-card :car-wash-total="$carWashTotal" :car-wash-washed-count="$carWashWashedCount"
                     :car-wash-missing-vehicles="$carWashMissingVehicles" :car-wash-records="$carWashRecords" />
             @endif

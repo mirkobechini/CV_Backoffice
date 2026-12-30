@@ -2,6 +2,12 @@
 
 Tutte le modifiche significative a questo progetto saranno documentate in questo file.
 
+## [Unreleased]
+
+### Added
+
+- Dashboard: card "Rifornimenti previsti" (capo/sottocapo) con i mezzi che probabilmente avranno bisogno di rifornimento entro 3 giorni o sono in ritardo, stimati dall'intervallo tipico tra i rifornimenti precedenti (issue-768).
+
 ## [v2.15.1] - 2026-12-29
 
 ### Security

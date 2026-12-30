@@ -14,7 +14,7 @@ use App\Services\DashboardCache;
  * nell'app.
  *
  * Registrato per tutti i modelli i cui dati alimentano la dashboard
- * (Deadline, Issue, MaintenanceRecord, Equipment, Tire, MileageLog,
+ * (Deadline, Issue, MaintenanceRecord, Equipment, Tire, MileageLog, FuelLog,
  * Vehicle, Group): vedi AppServiceProvider::boot().
  */
 class DashboardCacheObserver
