@@ -2,6 +2,12 @@
 
 Tutte le modifiche significative a questo progetto saranno documentate in questo file.
 
+## [Unreleased]
+
+### Added
+
+- Dashboard: card "Rifornimenti previsti" (capo/sottocapo) con i mezzi stimati a metà serbatoio (metà dell'intervallo tipico tra rifornimenti; con un solo rifornimento si usa quello della flotta) e l'elenco di quelli senza rifornimenti da tanto o mai registrati (issue-768).
+
 ## [v2.15.1] - 2026-12-29
 
 ### Security

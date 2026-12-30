@@ -8,6 +8,7 @@ use App\Models\Equipment;
 use App\Models\EquipmentIssue;
 use App\Models\EquipmentMaintenanceRecord;
 use App\Models\EquipmentType;
+use App\Models\FuelLog;
 use App\Models\Group;
 use App\Models\Issue;
 use App\Models\MaintenanceRecord;
@@ -148,6 +149,7 @@ class AppServiceProvider extends ServiceProvider
         EquipmentMaintenanceRecord::observe(DashboardCacheObserver::class);
         Tire::observe(DashboardCacheObserver::class);
         MileageLog::observe(DashboardCacheObserver::class);
+        FuelLog::observe(DashboardCacheObserver::class);
         Group::observe(DashboardCacheObserver::class);
 
         // Testo in italiano per l'email di reset/impostazione password
