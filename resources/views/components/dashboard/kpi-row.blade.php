@@ -1,4 +1,4 @@
-@props(['totalVehicles', 'openIssues', 'upcomingDeadlines', 'expiredDeadlines', 'inWorkshopCount', 'expiringEquipment', 'activeInsurancePremiumTotal'])
+@props(['totalVehicles', 'openIssues', 'upcomingDeadlines', 'expiredDeadlines', 'inWorkshopCount', 'expiringEquipment', 'activeInsurancePremiumTotal', 'carWashWashedCount', 'lowFuelCount'])
 
 {{--
     Un membro semplice non vede più Guasti/Scadenze/Appuntamenti come
@@ -6,59 +6,47 @@
     KPI linkavano lì, restando un punto cieco incoerente col resto —
     nascosti anche loro per lui.
 --}}
-@php($isManager = auth()->user()?->isManager())
 
-{{-- 7 KPI: icona/valore/etichetta impilati verticalmente (restyle "Saru", ADR §19).
-Sotto i 768px solo i 4 più operativi restano sempre visibili (come nel
-mockup); gli altri 3 si aprono con "Vedi tutti gli indicatori" (toggle
-JS su una classe propria, non l'attributo `[hidden]`: il preflight di
-Tailwind lo resetta con `display:none!important` dentro un suo
-`@layer`, che per le dichiarazioni `!important` vince sempre su una
-regola non-layered come le nostre, indipendentemente dall'ordine nel
-file — `<details>` nativo scartato per lo stesso motivo più un bug di
-rendering Chromium separato su `display: contents`). Su desktop il
-toggle è nascosto e la seconda riga sempre visibile. --}}
-<div class="dash-kpis">
-    @if ($isManager)
-        <a href="{{ route('admin.issues.index') }}" class="dash-kpi">
-            <div class="ic k2"><i class="fa-solid fa-triangle-exclamation"></i></div>
-            <div class="val">{{ $openIssues->count() }}</div>
-            <div class="lbl">{{ __('Guasti aperti') }}</div>
+{{-- Due righe: sopra ciò che richiede un intervento, sotto lo stato della flotta
+(sotto i 768px si apre con "Vedi tutti gli indicatori"; toggle via classe e non
+`[hidden]`, che il preflight Tailwind rende impossibile da sovrascrivere).
+Un membro semplice vede solo veicoli e attrezzature, in un'unica riga. --}}
+@php
+    $isManager = auth()->user()?->isManager();
+    $vehicles = [route('admin.vehicles.index'), 'k1', 'fa-truck', $totalVehicles, __('Veicoli totali')];
+    $equipment = [route('admin.equipments.index'), 'k6', 'fa-toolbox', $expiringEquipment->count(), __('Attrez. in scadenza')];
+    $main = $isManager ? [
+        [route('admin.issues.index'), 'k2', 'fa-triangle-exclamation', $openIssues->count(), __('Guasti aperti')],
+        [route('admin.deadlines.index'), 'k2', 'fa-calendar-xmark', $expiredDeadlines->count(), __('Scadenze scadute')],
+        [route('admin.deadlines.index'), 'k3', 'fa-clock', $upcomingDeadlines->count(), __('Scadenze imminenti')],
+        [route('admin.fuel-logs.index'), 'k3', 'fa-gas-pump', $lowFuelCount, __('Da rifornire')],
+    ] : [$vehicles, $equipment];
+    $extra = $isManager ? [
+        $vehicles,
+        [route('admin.maintenance-records.index'), 'k5', 'fa-wrench', $inWorkshopCount, __('In officina')],
+        [route('admin.maintenance-records.car-washes'), 'k6', 'fa-soap', $carWashWashedCount.' / '.$totalVehicles, __('Lavati nel mese')],
+        $equipment,
+        [route('admin.deadlines.insurances'), 'k7', 'fa-shield-halved', '€ '.number_format($activeInsurancePremiumTotal, 2, ',', '.'), __('Premio assicurativo annuo')],
+    ] : [];
+@endphp
+<div class="dash-kpis dash-kpis-main">
+    @foreach ($main as [$url, $color, $icon, $value, $label])
+        <a href="{{ $url }}" class="dash-kpi">
+            <div class="ic {{ $color }}"><i class="fa-solid {{ $icon }}"></i></div>
+            <div class="val">{{ $value }}</div>
+            <div class="lbl">{{ $label }}</div>
         </a>
-        <a href="{{ route('admin.deadlines.index') }}" class="dash-kpi">
-            <div class="ic k3"><i class="fa-solid fa-clock"></i></div>
-            <div class="val">{{ $upcomingDeadlines->count() }}</div>
-            <div class="lbl">{{ __('Scadenze imminenti') }}</div>
-        </a>
-        <a href="{{ route('admin.deadlines.index') }}" class="dash-kpi">
-            <div class="ic k4"><i class="fa-solid fa-calendar-xmark"></i></div>
-            <div class="val">{{ $expiredDeadlines->count() }}</div>
-            <div class="lbl">{{ __('Scadenze scadute') }}</div>
-        </a>
-        <a href="{{ route('admin.maintenance-records.index') }}" class="dash-kpi">
-            <div class="ic k5"><i class="fa-solid fa-wrench"></i></div>
-            <div class="val">{{ $inWorkshopCount }}</div>
-            <div class="lbl">{{ __('In officina') }}</div>
-        </a>
-    @endif
-    <a href="{{ route('admin.vehicles.index') }}" class="dash-kpi">
-        <div class="ic k1"><i class="fa-solid fa-truck"></i></div>
-        <div class="val">{{ $totalVehicles }}</div>
-        <div class="lbl">{{ __('Veicoli totali') }}</div>
-    </a>
-    <a href="{{ route('admin.equipments.index') }}" class="dash-kpi">
-        <div class="ic k6"><i class="fa-solid fa-toolbox"></i></div>
-        <div class="val">{{ $expiringEquipment->count() }}</div>
-        <div class="lbl">{{ __('Attrez. in scadenza') }}</div>
-    </a>
+    @endforeach
 </div>
 @if ($isManager)
     <div class="dash-kpis dash-kpis-extra is-collapsed" id="dash-kpis-extra">
-        <a href="{{ route('admin.deadlines.insurances') }}" class="dash-kpi">
-            <div class="ic k7"><i class="fa-solid fa-shield-halved"></i></div>
-            <div class="val val-currency">€ {{ number_format($activeInsurancePremiumTotal, 2, ',', '.') }}</div>
-            <div class="lbl">{{ __('Premio assicurativo annuo') }}</div>
-        </a>
+        @foreach ($extra as [$url, $color, $icon, $value, $label])
+            <a href="{{ $url }}" class="dash-kpi">
+                <div class="ic {{ $color }}"><i class="fa-solid {{ $icon }}"></i></div>
+                <div class="val">{{ $value }}</div>
+                <div class="lbl">{{ $label }}</div>
+            </a>
+        @endforeach
     </div>
     <button type="button" class="dash-kpis-toggle" id="dash-kpis-toggle" aria-expanded="false"
         aria-controls="dash-kpis-extra">

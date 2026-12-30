@@ -122,13 +122,13 @@ class DashboardFuelForecastTest extends TestCase
     {
         $v = $this->vehicleRefueled([24, 14, 5]);
 
-        $this->get(route('dashboard'))->assertOk()->assertSee('Rifornimenti previsti')->assertSee('a metà oggi');
+        $this->get(route('dashboard'))->assertOk()->assertSee('Rifornimenti previsti')->assertSee('Forse serve gasolio')->assertSee('Lavati nel mese')->assertSee('Da rifornire');
 
         FuelLog::create([
             'vehicle_id' => $v->id, 'fuel_type' => 'diesel', 'log_date' => today(),
             'liters' => 40, 'cost_total' => 70,
         ]);
 
-        $this->get(route('dashboard'))->assertSee('Nessun mezzo a metà serbatoio');
+        $this->get(route('dashboard'))->assertSee('Nessun mezzo da rifornire');
     }
 }

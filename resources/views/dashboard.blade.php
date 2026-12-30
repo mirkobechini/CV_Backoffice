@@ -110,7 +110,8 @@
     <x-dashboard.kpi-row :total-vehicles="$totalVehicles" :open-issues="$openIssues"
         :upcoming-deadlines="$upcomingDeadlines" :expired-deadlines="$expiredDeadlines"
         :in-workshop-count="$inWorkshopCount" :expiring-equipment="$expiringEquipment"
-        :active-insurance-premium-total="$activeInsurancePremiumTotal" />
+        :active-insurance-premium-total="$activeInsurancePremiumTotal"
+        :car-wash-washed-count="$carWashWashedCount" :low-fuel-count="$fuelForecast['due']->count()" />
 
     {{-- 3 colonne fisse come nel mockup (restyle "Saru", ADR §19), al posto
          delle righe impilate a coppie — col.1 guasti + scadenze (tenute
