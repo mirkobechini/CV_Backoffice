@@ -12,22 +12,14 @@
                     <div>
                         <div class="name">{{ $row['vehicle']->internal_code }}</div>
                         <div class="meta">
-                            {{ __('Ultimo: :date', ['date' => $row['last']->format('d/m/Y')]) }}
-                            @if ($row['from_fleet'])
-                                · {{ __('stima sulla media flotta') }}
-                            @endif
+                            {{ __('Ultimo rifornimento: :date', ['date' => $row['last']->format('d/m/Y')]) }}
                         </div>
                     </div>
-                    @if ($row['days_left'] < 0)
-                        <span class="badge b-red">{{ trans_choice('{1} a metà da :count giorno|[2,*] a metà da :count giorni', -$row['days_left'], ['count' => -$row['days_left']]) }}</span>
-                    @elseif ($row['days_left'] === 0)
-                        <span class="badge b-amber">{{ __('a metà oggi') }}</span>
-                    @else
-                        <span class="badge b-gray">{{ trans_choice('{1} a metà domani|[2,*] a metà tra :count giorni', $row['days_left'], ['count' => $row['days_left']]) }}</span>
-                    @endif
+                    <span class="badge b-amber"><i class="fa-solid fa-gas-pump"></i>
+                        {{ $row['vehicle']->fuel_type === 'diesel' ? __('Forse serve gasolio') : __('Forse da rifornire') }}</span>
                 </a>
             @empty
-                <p class="empty">{{ __('Nessun mezzo a metà serbatoio per ora.') }}</p>
+                <p class="empty">{{ __('Nessun mezzo da rifornire per ora.') }}</p>
             @endforelse
 
             @if ($fuelForecast['stale']->isNotEmpty())
