@@ -2,6 +2,12 @@
 
 Tutte le modifiche significative a questo progetto saranno documentate in questo file.
 
+## [Unreleased]
+
+### Changed
+
+- Dashboard: la card rifornimenti mostra un flag "Forse serve gasolio" con la data dell'ultimo rifornimento; indicatori riorganizzati su due righe con i nuovi "Da rifornire" e "Lavati nel mese".
+
 ## [v2.16.0] - 2026-12-30
 
 ### Added

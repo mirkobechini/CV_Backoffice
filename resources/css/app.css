@@ -766,9 +766,13 @@ body.sidebar-open {
 
 .dash-kpis {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 10px;
-    margin-bottom: 18px;
+    margin-bottom: 10px;
+}
+
+.dash-kpis-main {
+    grid-template-columns: repeat(4, 1fr);
 }
 
 /* Icona/valore/etichetta impilati verticalmente, come nel mockup
@@ -845,13 +849,6 @@ body.sidebar-open {
     .dash-kpis-toggle {
         display: none;
     }
-}
-
-/* Valore in euro (premio assicurativo): più lungo delle altre KPI, a
-   rischio di andare a capo tra "€" e la cifra nella card stretta —
-   font più piccolo invece che spezzare su due righe. */
-.dash-kpi .val.val-currency {
-    font-size: 14px;
 }
 
 .dash-grid2 {
@@ -1051,7 +1048,8 @@ body.sidebar-open {
 }
 
 @media (max-width: 1100px) {
-    .dash-kpis {
+    .dash-kpis,
+    .dash-kpis-main {
         grid-template-columns: repeat(3, 1fr);
     }
 
@@ -1065,7 +1063,8 @@ body.sidebar-open {
 }
 
 @media (max-width: 767.98px) {
-    .dash-kpis {
+    .dash-kpis,
+    .dash-kpis-main {
         grid-template-columns: repeat(2, 1fr);
     }
 }

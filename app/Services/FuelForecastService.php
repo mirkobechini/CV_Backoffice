@@ -17,12 +17,12 @@ class FuelForecastService
     private const STALE_DAYS = 30;
 
     /**
-     * due: veicoli stimati a metà serbatoio entro $within giorni (negativo = già oltre).
+     * due: veicoli che hanno superato metà dell'intervallo tipico (probabile serbatoio a metà).
      * stale: veicoli senza rifornimenti da tanto o mai registrati.
      *
      * @return array{due: Collection, stale: Collection}
      */
-    public function forecast(int $within = 1): array
+    public function forecast(int $within = 0): array
     {
         $dates = FuelLog::forCurrentUser()
             ->orderBy('log_date')
@@ -35,7 +35,7 @@ class FuelForecastService
 
         $rows = Vehicle::forCurrentUser()
             ->orderBy('internal_code')
-            ->get(['id', 'internal_code', 'license_plate'])
+            ->get(['id', 'internal_code', 'license_plate', 'fuel_type'])
             ->map(fn (Vehicle $v) => $this->row($v, $dates->get($v->id)?->last(), $own->get($v->id), $fleet));
 
         [$stale, $active] = $rows->partition(fn ($r) => $r['stale']);
