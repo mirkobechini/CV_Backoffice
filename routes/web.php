@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\MaintenanceRecordController;
 use App\Http\Controllers\Admin\MileageLogController;
 use App\Http\Controllers\Admin\NotificationSettingController;
 use App\Http\Controllers\Admin\ProviderController;
+use App\Http\Controllers\Admin\RecurringTaskController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StatisticsController;
 use App\Http\Controllers\Admin\TireController;
@@ -198,6 +199,10 @@ Route::middleware(['auth', 'verified', 'throttle:admin-mutations'])
 
         Route::resource('maintenance-records', MaintenanceRecordController::class)
             ->parameters(['maintenance-records' => 'maintenanceRecord']);
+        Route::get('recurring-tasks', [RecurringTaskController::class, 'index'])->name('recurring-tasks.index');
+        Route::put('recurring-tasks', [RecurringTaskController::class, 'update'])->name('recurring-tasks.update');
+        Route::get('recurring-tasks/{task}', [RecurringTaskController::class, 'show'])->name('recurring-tasks.show');
+        Route::post('recurring-tasks/{task}', [RecurringTaskController::class, 'check'])->name('recurring-tasks.check');
         Route::resource('appointment-presets', AppointmentPresetController::class)
             ->parameters(['appointment-presets' => 'appointmentPreset'])
             ->except('show');

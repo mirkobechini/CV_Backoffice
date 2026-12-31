@@ -119,6 +119,7 @@
          generale/completezza. --}}
     <div class="dash-columns">
         <div class="dash-col">
+            <x-dashboard.recurring-tasks-card :tasks="$recurringTasks" />
             <x-dashboard.open-issues-card :open-issues="$openIssues" />
             <x-dashboard.open-equipment-issues-card :open-equipment-issues="$openEquipmentIssues" />
             @if ($isManager)
