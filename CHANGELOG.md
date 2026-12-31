@@ -2,6 +2,12 @@
 
 Tutte le modifiche significative a questo progetto saranno documentate in questo file.
 
+## [Unreleased]
+
+### Added
+
+- Attività periodiche (capo/sottocapo): card "Da fare" in dashboard con rilevazione km e lavaggi (si completano dai dati) e controlli attrezzature, ossigeno, pressione gomme e livelli (spunta per mezzo, con autore e data). Disattivate di default; dalla pagina "Attività periodiche" si attivano e si scelgono ripetizione (settimanale, mensile, trimestrale, semestrale, annuale) e scadenza.
+
 ## [v2.17.0] - 2026-12-30
 
 ### Changed

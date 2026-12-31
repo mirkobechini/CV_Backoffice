@@ -223,8 +223,8 @@ class DashboardCardsTest extends TestCase
             'vehicle_id' => $vehicle->id,
             'provider_id' => $provider->id,
             'activity_type' => MaintenanceRecord::ACTIVITY_WASH,
-            'appointment_date' => now()->subMonth(),
-            'return_date' => now()->subMonth(),
+            'appointment_date' => now()->subMonthNoOverflow(),
+            'return_date' => now()->subMonthNoOverflow(),
         ]);
 
         $response = $this->actingAs($user)->get(route('dashboard'));

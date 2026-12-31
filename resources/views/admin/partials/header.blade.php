@@ -155,6 +155,10 @@
             <i class="fa-solid fa-calendar-check"></i><span>{{ __('Appuntamenti') }}</span>
         </a>
         @if ($isManager)
+            <a class="sidebar-link {{ request()->routeIs('admin.recurring-tasks.*') ? 'active' : '' }}"
+                href="{{ route('admin.recurring-tasks.index') }}" title="{{ __('Attività periodiche') }}">
+                <i class="fa-solid fa-list-check"></i><span>{{ __('Attività periodiche') }}</span>
+            </a>
             <a class="sidebar-link {{ request()->routeIs('admin.appointment-presets.*') ? 'active' : '' }}"
                 href="{{ route('admin.appointment-presets.index') }}" title="{{ __('Preset appuntamenti') }}">
                 <i class="fa-solid fa-bolt"></i><span>{{ __('Preset appuntamenti') }}</span>
