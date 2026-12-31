@@ -9,6 +9,7 @@ use App\Models\Equipment;
 use App\Models\EquipmentType;
 use App\Models\Group;
 use App\Models\Issue;
+use App\Models\Notification;
 use App\Models\RolePermission;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -138,5 +139,29 @@ class RolePermissionTest extends TestCase
         $this->assertDatabaseMissing('role_permissions', ['area' => 'statistics']);
         $this->assertDatabaseMissing('role_permissions', ['area' => 'fleet']);
         $this->assertDatabaseMissing('role_permissions', ['role' => 'capo']);
+    }
+
+    public function test_activity_log_and_settings_are_capo_only(): void
+    {
+        $this->actingAs($this->user(Group::ROLE_SOTTOCAPO));
+        $this->get(route('admin.activity-log.index'))->assertForbidden();
+        $this->get(route('admin.settings.index'))->assertForbidden();
+
+        $this->actingAs($this->user(Group::ROLE_CAPO));
+        $this->get(route('admin.activity-log.index'))->assertOk();
+        $this->get(route('admin.settings.index'))->assertOk();
+    }
+
+    public function test_notifications_respect_area_permissions(): void
+    {
+        Issue::create(['vehicle_id' => $this->vehicle->id, 'description' => 'Freno', 'status' => 'open']);
+        $this->grant(Group::ROLE_SOTTOCAPO, 'issues', 'none');
+        $sottocapo = $this->user(Group::ROLE_SOTTOCAPO);
+        $capo = $this->user(Group::ROLE_CAPO);
+
+        $this->artisan('app:generate-notifications')->assertSuccessful();
+
+        $this->assertTrue(Notification::where('user_id', $capo->id)->where('title', 'like', '%uasto%')->exists());
+        $this->assertFalse(Notification::where('user_id', $sottocapo->id)->where('title', 'like', '%uasto%')->exists());
     }
 }

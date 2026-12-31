@@ -45,27 +45,35 @@ class GenerateNotifications extends Command
             // gruppi a cui non appartiene.
             $groupId = $user->activeGroup()?->id;
 
-            if ($user->notificationSetting('notify_on_deadline', true)) {
+            if ($user->canView('deadlines') && $user->notificationSetting('notify_on_deadline', true)) {
                 $generator->notifyUpcomingDeadlines($user, $groupId, $reminderDays, $notifications, $batch);
                 $generator->notifyEscalatedDeadlines($user, $groupId, $notifications, $batch);
             }
 
             if ($user->notificationSetting('notify_on_issue', true)) {
-                $generator->notifyOpenIssues($user, $groupId, $notifications, $batch);
-                $generator->notifyOpenEquipmentIssues($user, $groupId, $notifications, $batch);
+                if ($user->canView('issues')) {
+                    $generator->notifyOpenIssues($user, $groupId, $notifications, $batch);
+                }
+                if ($user->canView('equipment')) {
+                    $generator->notifyOpenEquipmentIssues($user, $groupId, $notifications, $batch);
+                }
             }
 
-            if ($user->notificationSetting('notify_on_equipment', true)) {
+            if ($user->canView('equipment') && $user->notificationSetting('notify_on_equipment', true)) {
                 $generator->notifyExpiringEquipment($user, $groupId, $reminderDays, $notifications, $batch);
                 $generator->notifyExpiringCollaudo($user, $groupId, $reminderDays, $notifications, $batch);
             }
 
             if ($user->notificationSetting('notify_on_maintenance', true)) {
-                $generator->notifyUpcomingAppointments($user, $groupId, $reminderDays, $notifications, $batch);
-                $generator->notifyUpcomingEquipmentAppointments($user, $groupId, $reminderDays, $notifications, $batch);
+                if ($user->canView('appointments')) {
+                    $generator->notifyUpcomingAppointments($user, $groupId, $reminderDays, $notifications, $batch);
+                }
+                if ($user->canView('equipment')) {
+                    $generator->notifyUpcomingEquipmentAppointments($user, $groupId, $reminderDays, $notifications, $batch);
+                }
             }
 
-            if ($user->notificationSetting('notify_on_tire_season', true)) {
+            if ($user->canView('tires') && $user->notificationSetting('notify_on_tire_season', true)) {
                 $generator->notifyTireSeasonReminders($user, $groupId, $user->activeGroup(), $tireSeasonService, $notifications, $batch);
             }
         }

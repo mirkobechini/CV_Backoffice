@@ -268,17 +268,19 @@
             href="{{ route('admin.notifications.edit') }}" title="{{ __('Notifiche') }}">
             <i class="fa-solid fa-bell"></i><span>{{ __('Notifiche') }}</span>
         </a>
-        @if ($isManager)
+        @if ($me?->isCapo() || $me?->isSuperadmin())
             @if ($me?->isCapo())
                 <a class="sidebar-link {{ request()->routeIs('admin.permissions.*') ? 'active' : '' }}"
                     href="{{ route('admin.permissions.index') }}" title="{{ __('Permessi') }}">
                     <i class="fa-solid fa-user-shield"></i><span>{{ __('Permessi') }}</span>
                 </a>
             @endif
+            @if ($me?->isCapo())
             <a class="sidebar-link {{ request()->routeIs('admin.activity-log.*') ? 'active' : '' }}"
                 href="{{ route('admin.activity-log.index') }}" title="{{ __('Registro Attività') }}">
                 <i class="fa-solid fa-clock-rotate-left"></i><span>{{ __('Registro Attività') }}</span>
             </a>
+            @endif
             <a class="sidebar-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}"
                 href="{{ route('admin.settings.index') }}" title="{{ __('Impostazioni') }}">
                 <i class="fa-solid fa-gear"></i><span>{{ __('Impostazioni') }}</span>

@@ -6,7 +6,7 @@ Tutte le modifiche significative a questo progetto saranno documentate in questo
 
 ### Security
 
-- Permessi per ruolo: il capo sceglie per sottocapo e membro, area per area, tra nessuno, solo dati base, vede e modifica (pagina "Permessi"). I permessi bloccano pagine, esportazioni e API, non solo il menu. Il membro di default vede solo sigla, targa, nome e veicolo delle attrezzature e i guasti aperti o in lavorazione; l'accesso diretto via indirizzo alle altre pagine non è più possibile.
+- Permessi per ruolo: il capo sceglie per sottocapo e membro, area per area, tra nessuno, solo dati base, vede e modifica (pagina "Permessi"). I permessi bloccano pagine, esportazioni e API, non solo il menu. Il membro di default vede solo sigla, targa, nome e veicolo delle attrezzature e i guasti aperti o in lavorazione; l'accesso diretto via indirizzo alle altre pagine non è più possibile. Notifiche e report riepilogativo rispettano i permessi; registro attività e impostazioni sono riservati al capo.
 
 ### Added
 
