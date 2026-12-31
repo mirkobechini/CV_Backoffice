@@ -49,7 +49,7 @@ class ActivityLogController extends Controller
         // rotta restava raggiungibile per URL diretto da chiunque — stesso
         // controllo già usato in StatisticsController (audit sicurezza
         // 2026-12-22).
-        if (! $request->user()->canManageData()) {
+        if (! $request->user()->isCapo()) {
             abort(403);
         }
 

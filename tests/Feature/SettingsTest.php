@@ -89,7 +89,7 @@ class SettingsTest extends TestCase
         $this->assertEmpty(Storage::disk('public')->files('backups'));
     }
 
-    public function test_member_does_not_see_backup_section(): void
+    public function test_member_cannot_open_settings(): void
     {
         [, $group] = $this->capoWithGroup();
         $member = User::factory()->create();
@@ -97,7 +97,7 @@ class SettingsTest extends TestCase
 
         $response = $this->actingAs($member)->get(route('admin.settings.index'));
 
-        $response->assertOk();
+        $response->assertForbidden();
         $response->assertDontSee('Crea backup');
     }
 

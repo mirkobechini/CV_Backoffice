@@ -9,6 +9,7 @@ use App\Models\EquipmentIssue;
 use App\Models\EquipmentType;
 use App\Models\Group;
 use App\Models\Issue;
+use App\Models\RolePermission;
 use App\Models\Tire;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -17,11 +18,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Un membro semplice (ruolo "member") deve vedere solo Veicoli e
- * Attrezzature nella sidebar — il resto è gestione/reportistica riservata
- * a capo/sottocapo — e dentro la scheda di un veicolo solo i guasti
- * aperti e i pneumatici montati, non lo storico (segnalato da Mirko
- * 2026-11-28).
+ * Con i permessi di default un membro vede solo veicoli, guasti e
+ * attrezzature in forma ridotta (vedi App\Support\Permissions).
  */
 class MemberVisibilityTest extends TestCase
 {
@@ -35,6 +33,18 @@ class MemberVisibilityTest extends TestCase
     private function member(): User
     {
         return User::factory()->withRole('worker')->create();
+    }
+
+    private function defaultGroup(): Group
+    {
+        return Group::firstOrCreate(['name' => 'Associazione di default'], ['invite_code' => Group::generateInviteCode()]);
+    }
+
+    private function grant(string $area, string $level): void
+    {
+        RolePermission::create([
+            'group_id' => $this->defaultGroup()->id, 'role' => Group::ROLE_MEMBER, 'area' => $area, 'level' => $level,
+        ]);
     }
 
     private function vehicle(): Vehicle
@@ -72,15 +82,13 @@ class MemberVisibilityTest extends TestCase
         $capoSidebar = $this->extractSidebar($this->actingAs($capo)->get(route('admin.vehicles.index'))->getContent());
         $memberSidebar = $this->extractSidebar($this->actingAs($member)->get(route('admin.vehicles.index'))->getContent());
 
-        foreach (['admin.deadlines.index', 'admin.settings.index', 'admin.activity-log.index', 'admin.providers.index', 'admin.mileage-logs.index', 'admin.vehicle-types.index', 'admin.equipment-types.index', 'admin.fuel-logs.index', 'admin.tires.index', 'admin.issues.index', 'admin.documents.index'] as $route) {
+        foreach (['admin.deadlines.index', 'admin.settings.index', 'admin.activity-log.index', 'admin.providers.index', 'admin.mileage-logs.index', 'admin.vehicle-types.index', 'admin.equipment-types.index', 'admin.fuel-logs.index', 'admin.tires.index', 'admin.documents.index', 'admin.equipment-issues.index', 'admin.maintenance-records.index', 'admin.permissions.index'] as $route) {
             $url = route($route);
             $this->assertStringContainsString($url, $capoSidebar, "il capo dovrebbe vedere {$route} in sidebar");
             $this->assertStringNotContainsString($url, $memberSidebar, "il membro non dovrebbe vedere {$route} in sidebar");
         }
 
-        // Veicoli, Attrezzature, Guasti Attrezzature, Appuntamenti, Gruppi,
-        // Notifiche restano visibili a entrambi.
-        foreach (['admin.vehicles.index', 'admin.equipments.index', 'admin.equipment-issues.index', 'admin.maintenance-records.index', 'admin.groups.index', 'admin.notifications.edit'] as $route) {
+        foreach (['admin.vehicles.index', 'admin.issues.index', 'admin.equipments.index', 'admin.groups.index', 'admin.notifications.edit'] as $route) {
             $url = route($route);
             $this->assertStringContainsString($url, $memberSidebar, "il membro dovrebbe vedere {$route} in sidebar");
         }
@@ -94,18 +102,16 @@ class MemberVisibilityTest extends TestCase
         $capo = $this->capo();
         $member = $this->member();
 
-        $capoKpiRow = $this->extractBetween($this->actingAs($capo)->get(route('dashboard'))->getContent(), '<div class="dash-kpis">', '<div class="dash-columns">');
-        $memberKpiRow = $this->extractBetween($this->actingAs($member)->get(route('dashboard'))->getContent(), '<div class="dash-kpis">', '<div class="dash-columns">');
+        $capoKpiRow = $this->extractBetween($this->actingAs($capo)->get(route('dashboard'))->getContent(), '<div class="dash-kpis', '<div class="dash-columns">');
+        $memberKpiRow = $this->extractBetween($this->actingAs($member)->get(route('dashboard'))->getContent(), '<div class="dash-kpis', '<div class="dash-columns">');
 
-        foreach (['Guasti aperti', 'Scadenze imminenti', 'Scadenze scadute', 'In officina', 'Premio assicurativo annuo'] as $label) {
+        foreach (['Scadenze imminenti', 'Scadenze scadute', 'In officina', 'Premio assicurativo annuo', 'Attrez. in scadenza'] as $label) {
             $this->assertStringContainsString($label, $capoKpiRow);
             $this->assertStringNotContainsString($label, $memberKpiRow);
         }
 
-        // Veicoli totali e Attrez. in scadenza restano (linkano a pagine
-        // ancora visibili al membro).
         $this->assertStringContainsString('Veicoli totali', $memberKpiRow);
-        $this->assertStringContainsString('Attrez. in scadenza', $memberKpiRow);
+        $this->assertStringContainsString('Guasti aperti', $memberKpiRow);
     }
 
     public function test_member_does_not_see_dashboard_cards_outside_vehicles_and_equipment(): void
@@ -127,7 +133,7 @@ class MemberVisibilityTest extends TestCase
             $this->assertStringNotContainsString($cardTitle, $memberContent);
         }
 
-        foreach (['Guasti aperti', 'Guasti attrezzature aperti', 'Equipaggiamento'] as $cardTitle) {
+        foreach (['Guasti aperti', 'Guasti attrezzature aperti'] as $cardTitle) {
             $this->assertStringContainsString($cardTitle, $memberContent);
         }
     }
@@ -170,6 +176,8 @@ class MemberVisibilityTest extends TestCase
         $capo = $this->capo();
         $member = $this->member();
         $vehicle = $this->vehicle();
+        $this->grant('vehicles', 'view');
+        $this->grant('tires', 'view');
         Tire::create(['vehicle_id' => $vehicle->id, 'status' => 'mounted', 'season' => 'winter', 'position' => 'front', 'brand' => 'MontataXYZ']);
         Tire::create(['vehicle_id' => $vehicle->id, 'status' => 'stored', 'season' => 'summer', 'position' => 'front', 'brand' => 'MagazzinoXYZ']);
 
@@ -201,6 +209,7 @@ class MemberVisibilityTest extends TestCase
     {
         $capo = $this->capo();
         $member = $this->member();
+        $this->grant('equipment', 'view');
         $equipmentType = EquipmentType::create(['name' => 'Defibrillatore']);
         $equipment = Equipment::create(['equipment_type_id' => $equipmentType->id, 'name' => 'Defibrillatore 1']);
         EquipmentIssue::create(['equipment_id' => $equipment->id, 'description' => 'Guasto aperto ABC', 'status' => 'open', 'event_date' => now()]);

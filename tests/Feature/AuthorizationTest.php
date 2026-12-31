@@ -81,8 +81,8 @@ class AuthorizationTest extends TestCase
         $u = $this->worker();
         $this->actingAs($u)->get(route('admin.vehicles.index'))->assertStatus(200);
         $this->actingAs($u)->get(route('admin.issues.index'))->assertStatus(200);
-        $this->actingAs($u)->get(route('admin.maintenance-records.index'))->assertStatus(200);
-        $this->actingAs($u)->get(route('admin.deadlines.index'))->assertStatus(200);
+        $this->actingAs($u)->get(route('admin.maintenance-records.index'))->assertForbidden();
+        $this->actingAs($u)->get(route('admin.deadlines.index'))->assertForbidden();
         $this->actingAs($u)->get(route('dashboard'))->assertStatus(200);
     }
 

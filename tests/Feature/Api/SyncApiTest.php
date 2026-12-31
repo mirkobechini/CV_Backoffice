@@ -32,7 +32,7 @@ class SyncApiTest extends TestCase
         $this->ga = Group::create(['name' => 'Gruppo A', 'invite_code' => 'AAAA1111']);
         $this->gb = Group::create(['name' => 'Gruppo B', 'invite_code' => 'BBBB2222']);
         $this->ua = User::factory()->create();
-        $this->ga->addUser($this->ua, Group::ROLE_MEMBER);
+        $this->ga->addUser($this->ua, Group::ROLE_SOTTOCAPO);
     }
 
     private function veh(string $code, ?Group $g = null): Vehicle
@@ -153,7 +153,7 @@ class SyncApiTest extends TestCase
     public function test_vehicle_moved_to_another_group_is_deleted_for_old_group_and_new_for_other(): void
     {
         $ub = User::factory()->create();
-        $this->gb->addUser($ub, Group::ROLE_MEMBER);
+        $this->gb->addUser($ub, Group::ROLE_SOTTOCAPO);
         $v = $this->veh('0001');
         $cursor = $this->pull('vehicles')->json('cursor');
         $bCursor = $this->pull('vehicles', null, $ub)->json('cursor');
@@ -197,7 +197,7 @@ class SyncApiTest extends TestCase
         $this->pull('vehicles', 'non-un-cursore')->assertStatus(410)->assertJson(['resync' => true]);
 
         $ub = User::factory()->create();
-        $this->gb->addUser($ub, Group::ROLE_MEMBER);
+        $this->gb->addUser($ub, Group::ROLE_SOTTOCAPO);
         $this->pull('vehicles', $cursor, $ub)->assertStatus(410);
 
         $this->travel(config('sync.tombstone_days') + 1)->days();

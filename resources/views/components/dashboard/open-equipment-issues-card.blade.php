@@ -7,7 +7,7 @@
     </div>
     <div class="body scrollable">
         @forelse ($openEquipmentIssues as $issue)
-            <a href="{{ route('admin.equipment-issues.show', $issue->id) }}" class="dash-list-item">
+            <a href="{{ auth()->user()->canView('equipment') ? route('admin.equipment-issues.show', $issue->id) : route('admin.equipments.show', $issue->equipment_id) }}" class="dash-list-item">
                 <div>
                     <div class="name">{{ $issue->description }}</div>
                     <div class="meta">{{ $issue->equipment->name ?: 'N/A' }} ·
@@ -25,8 +25,10 @@
             </div>
         @endforelse
         @if ($openEquipmentIssues->isNotEmpty())
+            @if (auth()->user()->canView('equipment'))
             <a href="{{ route('admin.equipment-issues.index') }}"
                 class="dash-see-all">{{ __('Vedi tutti i guasti attrezzature') }} ›</a>
+            @endif
         @endif
     </div>
 </div>

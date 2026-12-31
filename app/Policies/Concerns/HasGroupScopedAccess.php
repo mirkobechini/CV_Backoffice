@@ -3,6 +3,7 @@
 namespace App\Policies\Concerns;
 
 use App\Models\User;
+use App\Support\Permissions;
 
 /**
  * Come HasRoleBasedAccess (capo/sottocapo gestiscono, i membri solo
@@ -25,10 +26,15 @@ trait HasGroupScopedAccess
     public function before(User $user, string $ability): ?bool
     {
         if ($ability === 'create') {
-            return $user->canManageData() ?: null;
+            return $this->edits($user) ?: null;
         }
 
         return null;
+    }
+
+    private function edits(User $user): bool
+    {
+        return $user->canEdit(Permissions::forPolicy(static::class));
     }
 
     public function viewAny(User $user): bool
@@ -43,17 +49,17 @@ trait HasGroupScopedAccess
 
     public function create(User $user): bool
     {
-        return $user->canManageData();
+        return $this->edits($user);
     }
 
     public function update(User $user, mixed $model = null): bool
     {
-        return $user->canManageData() && $this->belongsToUserGroup($user, $model);
+        return $this->edits($user) && $this->belongsToUserGroup($user, $model);
     }
 
     public function delete(User $user, mixed $model = null): bool
     {
-        return $user->canManageData() && $this->belongsToUserGroup($user, $model);
+        return $this->edits($user) && $this->belongsToUserGroup($user, $model);
     }
 
     public function restore(User $user, mixed $model = null): bool

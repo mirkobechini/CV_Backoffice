@@ -12,6 +12,7 @@ use App\Models\Vehicle;
 use App\Services\DashboardCache;
 use App\Services\FleetUsageStatisticsService;
 use App\Services\FuelForecastService;
+use App\Services\RecurringTaskService;
 use App\Services\TireSeasonService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -21,7 +22,7 @@ class DashboardController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(TireSeasonService $tireSeasonService, FleetUsageStatisticsService $fleetUsageStatisticsService, FuelForecastService $fuelForecastService)
+    public function index(TireSeasonService $tireSeasonService, FleetUsageStatisticsService $fleetUsageStatisticsService, FuelForecastService $fuelForecastService, RecurringTaskService $recurringTaskService)
     {
         // La cache va segmentata per gruppo: quasi nessuna delle query sotto
         // era filtrata per gruppo (solo incompleteVehicles lo era), e la
@@ -196,6 +197,11 @@ class DashboardController extends Controller
                 'fuelForecast'
             );
         });
+
+        // Fuori dalla cache: una spunta o una rilevazione deve vedersi subito.
+        $data['recurringTasks'] = $activeGroup && auth()->user()->canView('tasks')
+            ? $recurringTaskService->enabled($activeGroup)
+            : collect();
 
         return view('dashboard', $data);
     }

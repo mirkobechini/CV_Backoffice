@@ -14,6 +14,7 @@ use App\Services\DeadlineService;
 use App\Services\QrCodeGenerator;
 use App\Services\VehicleRegistrationCardService;
 use App\Services\VehicleShowDataService;
+use App\Support\LimitedViews;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
@@ -32,6 +33,10 @@ class VehicleController extends Controller
      */
     public function index(Request $request)
     {
+        if ($request->user()->isLimited('vehicles')) {
+            return LimitedViews::vehicles();
+        }
+
         $filter = $request->get('filter', 'all');
 
         // Serve al filtro "da integrare" sotto (whereIn sugli id esclusi).
@@ -131,6 +136,10 @@ class VehicleController extends Controller
      */
     public function show(Vehicle $vehicle)
     {
+        if (auth()->user()->isLimited('vehicles')) {
+            return LimitedViews::vehicle($vehicle);
+        }
+
         return view('admin.vehicles.show', $this->showDataService->build($vehicle));
     }
 
