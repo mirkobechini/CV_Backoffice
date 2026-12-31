@@ -25,6 +25,9 @@
     // gestione/reportistica riservata a capo/sottocapo (segnalato da
     // Mirko 2026-11-28).
     $isManager = auth()->user()?->isManager();
+    $me = auth()->user();
+    $see = fn (string $area) => $me?->canView($area) ?? false;
+    $any = fn (string $area) => ($me?->level($area) ?? 'none') !== 'none';
 
     $fuelGroupActive = request()->routeIs([
         'admin.fuel-logs.*',
@@ -87,6 +90,7 @@
     {{-- Sezione: Flotta --}}
     <div class="sidebar-section">{{ __('Flotta') }}</div>
     <nav class="sidebar-nav">
+        @if ($any('vehicles'))
         <a class="sidebar-link {{ request()->routeIs('admin.vehicles.*') ? 'active' : '' }}"
             href="{{ route('admin.vehicles.index') }}" title="{{ __('Veicoli') }}">
             <i class="fa-solid fa-truck"></i><span>{{ __('Veicoli') }}</span>
@@ -94,11 +98,14 @@
                 <span class="sidebar-badge sidebar-badge-neutral">{{ $sidebarVehiclesCount }}</span>
             @endif
         </a>
-        @if ($isManager)
+        @endif
+            @if ($see('tires'))
             <a class="sidebar-link {{ request()->routeIs('admin.tires.*') ? 'active' : '' }}"
                 href="{{ route('admin.tires.index') }}" title="{{ __('Pneumatici') }}">
                 <i class="fa-solid fa-circle-dot"></i><span>{{ __('Pneumatici') }}</span>
             </a>
+            @endif
+        @if ($see('fleet') || $see('appointments') || $see('vehicles'))
             <button type="button"
                 class="sidebar-link sidebar-link-toggle {{ $fuelGroupActive ? 'active open' : '' }}"
                 data-sidebar-submenu-toggle="fuel-group">
@@ -106,30 +113,42 @@
                 <i class="fa-solid fa-chevron-down sidebar-submenu-caret"></i>
             </button>
             <div class="sidebar-submenu {{ $fuelGroupActive ? 'open' : '' }}" id="fuel-group">
+                @if ($see('fleet'))
                 <a class="sidebar-link {{ request()->routeIs('admin.fuel-logs.*') ? 'active' : '' }}"
                     href="{{ route('admin.fuel-logs.index') }}" title="{{ __('Carburante') }}">
                     <i class="fa-solid fa-gas-pump"></i><span>{{ __('Carburante') }}</span>
                 </a>
+                @endif
+                @if ($see('appointments'))
                 <a class="sidebar-link {{ request()->routeIs('admin.maintenance-records.car-washes') ? 'active' : '' }}"
                     href="{{ route('admin.maintenance-records.car-washes') }}" title="{{ __('Lavaggi') }}">
                     <i class="fa-solid fa-soap"></i><span>{{ __('Lavaggi') }}</span>
                 </a>
+                @endif
+                @if ($see('fleet'))
                 <a class="sidebar-link {{ request()->routeIs('admin.fleet-devices.*') ? 'active' : '' }}"
                     href="{{ route('admin.fleet-devices.index') }}" title="{{ __('Dispositivi pedaggio') }}">
                     <i class="fa-solid fa-road-barrier"></i><span>{{ __('Pedaggi') }}</span>
                 </a>
+                @endif
+                @if ($see('fleet'))
                 <a class="sidebar-link {{ request()->routeIs('admin.fuel-cards.*') ? 'active' : '' }}"
                     href="{{ route('admin.fuel-cards.index') }}" title="{{ __('Tessere carburante') }}">
                     <i class="fa-solid fa-credit-card"></i><span>{{ __('Tessere') }}</span>
                 </a>
+                @endif
+                @if ($see('fleet'))
                 <a class="sidebar-link {{ request()->routeIs('admin.mileage-logs.*') ? 'active' : '' }}"
                     href="{{ route('admin.mileage-logs.index') }}" title="{{ __('Chilometraggi') }}">
                     <i class="fa-solid fa-road"></i><span>{{ __('Km') }}</span>
                 </a>
+                @endif
+                @if ($see('vehicles'))
                 <a class="sidebar-link {{ request()->routeIs('admin.vehicle-types.*') ? 'active' : '' }}"
                     href="{{ route('admin.vehicle-types.index') }}" title="{{ __('Tipi di veicoli') }}">
                     <i class="fa-solid fa-tags"></i><span>{{ __('Tipi') }}</span>
                 </a>
+                @endif
             </div>
         @endif
     </nav>
@@ -137,11 +156,13 @@
     {{-- Sezione: Manutenzione (prima "Servizi") --}}
     <div class="sidebar-section">{{ __('Manutenzione') }}</div>
     <nav class="sidebar-nav">
-        @if ($isManager)
+            @if ($see('appointments'))
             <a class="sidebar-link {{ request()->routeIs('admin.providers.*') ? 'active' : '' }}"
                 href="{{ route('admin.providers.index') }}" title="{{ __('Officine') }}">
                 <i class="fa-solid fa-building"></i><span>{{ __('Officine') }}</span>
             </a>
+            @endif
+            @if ($any('issues'))
             <a class="sidebar-link {{ request()->routeIs('admin.issues.*') ? 'active' : '' }}"
                 href="{{ route('admin.issues.index') }}" title="{{ __('Guasti') }}">
                 <i class="fa-solid fa-triangle-exclamation"></i><span>{{ __('Guasti') }}</span>
@@ -149,22 +170,26 @@
                     <span class="sidebar-badge sidebar-badge-danger">{{ $sidebarOpenIssuesCount }}</span>
                 @endif
             </a>
-        @endif
+            @endif
+        @if ($see('appointments'))
         <a class="sidebar-link {{ request()->routeIs('admin.maintenance-records.*') && ! request()->routeIs('admin.maintenance-records.car-washes') ? 'active' : '' }}"
             href="{{ route('admin.maintenance-records.index') }}" title="{{ __('Appuntamenti') }}">
             <i class="fa-solid fa-calendar-check"></i><span>{{ __('Appuntamenti') }}</span>
         </a>
-        @if ($isManager)
+        @endif
+            @if ($see('tasks'))
             <a class="sidebar-link {{ request()->routeIs('admin.recurring-tasks.*') ? 'active' : '' }}"
                 href="{{ route('admin.recurring-tasks.index') }}" title="{{ __('Attività periodiche') }}">
                 <i class="fa-solid fa-list-check"></i><span>{{ __('Attività periodiche') }}</span>
             </a>
+            @endif
+            @if ($see('appointments'))
             <a class="sidebar-link {{ request()->routeIs('admin.appointment-presets.*') ? 'active' : '' }}"
                 href="{{ route('admin.appointment-presets.index') }}" title="{{ __('Preset appuntamenti') }}">
                 <i class="fa-solid fa-bolt"></i><span>{{ __('Preset appuntamenti') }}</span>
             </a>
-        @endif
-        @if ($isManager)
+            @endif
+            @if ($see('deadlines'))
             <a class="sidebar-link {{ request()->routeIs('admin.deadlines.*') ? 'active' : '' }}"
                 href="{{ route('admin.deadlines.index') }}" title="{{ __('Scadenze') }}">
                 <i class="fa-solid fa-clock"></i><span>{{ __('Scadenze') }}</span>
@@ -172,7 +197,7 @@
                     <span class="sidebar-badge sidebar-badge-amber">{{ $sidebarUpcomingDeadlinesCount }}</span>
                 @endif
             </a>
-        @endif
+            @endif
     </nav>
 
     {{-- Sezione: Attrezzature --}}
@@ -185,42 +210,50 @@
             <i class="fa-solid fa-chevron-down sidebar-submenu-caret"></i>
         </button>
         <div class="sidebar-submenu {{ $equipmentGroupActive ? 'open' : '' }}" id="equipment-group">
+            @if ($any('equipment'))
             <a class="sidebar-link {{ request()->routeIs('admin.equipments.*') ? 'active' : '' }}"
                 href="{{ route('admin.equipments.index') }}" title="{{ __('Attrezzature') }}">
                 <i class="fa-solid fa-toolbox"></i><span>{{ __('Attrezzature') }}</span>
             </a>
-            @if ($isManager)
+            @endif
+                @if ($see('equipment'))
                 <a class="sidebar-link {{ request()->routeIs('admin.equipment-types.*') ? 'active' : '' }}"
                     href="{{ route('admin.equipment-types.index') }}" title="{{ __('Tipi di Attrezzature') }}">
                     <i class="fa-solid fa-tag"></i><span>{{ __('Tipi Attrezzature') }}</span>
                 </a>
-            @endif
+                @endif
+            @if ($see('equipment'))
             <a class="sidebar-link {{ request()->routeIs('admin.equipment-issues.*') ? 'active' : '' }}"
                 href="{{ route('admin.equipment-issues.index') }}" title="{{ __('Guasti Attrezzature') }}">
                 <i class="fa-solid fa-triangle-exclamation"></i><span>{{ __('Guasti Attrezzature') }}</span>
             </a>
+            @endif
+            @if ($see('equipment'))
             <a class="sidebar-link {{ request()->routeIs('admin.equipment-maintenance-records.*') ? 'active' : '' }}"
                 href="{{ route('admin.equipment-maintenance-records.index') }}"
                 title="{{ __('Appuntamenti Attrezzature') }}">
                 <i class="fa-solid fa-calendar-check"></i><span>{{ __('Appuntamenti Attrezzature') }}</span>
             </a>
+            @endif
         </div>
     </nav>
 
     {{-- Sezione: Report (tutta riservata a capo/sottocapo) --}}
-    @if ($isManager)
+    @if ($see('statistics') || $see('deadlines'))
         <div class="sidebar-section">{{ __('Report') }}</div>
         <nav class="sidebar-nav">
-            @if (auth()->user()?->canUseLicenseFeature(\App\Models\License::FEATURE_STATISTICS))
+            @if ($see('statistics') && auth()->user()?->canUseLicenseFeature(\App\Models\License::FEATURE_STATISTICS))
                 <a class="sidebar-link {{ request()->routeIs('admin.statistics.*') ? 'active' : '' }}"
                     href="{{ route('admin.statistics.index') }}" title="{{ __('Statistiche') }}">
                     <i class="fa-solid fa-chart-column"></i><span>{{ __('Statistiche') }}</span>
                 </a>
             @endif
+            @if ($see('deadlines'))
             <a class="sidebar-link {{ request()->routeIs('admin.documents.*') ? 'active' : '' }}"
                 href="{{ route('admin.documents.index') }}" title="{{ __('Stato documenti') }}">
                 <i class="fa-solid fa-folder-open"></i><span>{{ __('Stato documenti') }}</span>
             </a>
+            @endif
         </nav>
     @endif
 
@@ -235,11 +268,19 @@
             href="{{ route('admin.notifications.edit') }}" title="{{ __('Notifiche') }}">
             <i class="fa-solid fa-bell"></i><span>{{ __('Notifiche') }}</span>
         </a>
-        @if ($isManager)
+        @if ($me?->isCapo() || $me?->isSuperadmin())
+            @if ($me?->isCapo())
+                <a class="sidebar-link {{ request()->routeIs('admin.permissions.*') ? 'active' : '' }}"
+                    href="{{ route('admin.permissions.index') }}" title="{{ __('Permessi') }}">
+                    <i class="fa-solid fa-user-shield"></i><span>{{ __('Permessi') }}</span>
+                </a>
+            @endif
+            @if ($me?->isCapo())
             <a class="sidebar-link {{ request()->routeIs('admin.activity-log.*') ? 'active' : '' }}"
                 href="{{ route('admin.activity-log.index') }}" title="{{ __('Registro Attività') }}">
                 <i class="fa-solid fa-clock-rotate-left"></i><span>{{ __('Registro Attività') }}</span>
             </a>
+            @endif
             <a class="sidebar-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}"
                 href="{{ route('admin.settings.index') }}" title="{{ __('Impostazioni') }}">
                 <i class="fa-solid fa-gear"></i><span>{{ __('Impostazioni') }}</span>
@@ -336,7 +377,7 @@
             @endcan
         </div>
     </div>
-    @if ($isManager)
+    @if ($any('issues'))
         <a class="bottom-nav-link {{ request()->routeIs('admin.issues.*') ? 'active' : '' }}"
             href="{{ route('admin.issues.index') }}">
             <i class="fa-solid fa-triangle-exclamation"></i><span>{{ __('Guasti') }}</span>

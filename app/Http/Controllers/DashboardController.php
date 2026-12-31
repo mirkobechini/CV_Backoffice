@@ -199,7 +199,7 @@ class DashboardController extends Controller
         });
 
         // Fuori dalla cache: una spunta o una rilevazione deve vedersi subito.
-        $data['recurringTasks'] = $activeGroup && auth()->user()->canManageData()
+        $data['recurringTasks'] = $activeGroup && auth()->user()->canView('tasks')
             ? $recurringTaskService->enabled($activeGroup)
             : collect();
 

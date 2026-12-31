@@ -167,7 +167,7 @@ class SendSummaryReport extends Command
                     ];
                 }
 
-                $report = new ReportMail($perGroupData[$cacheKey]);
+                $report = new ReportMail($this->visible($perGroupData[$cacheKey], $usersById->get($userId)));
 
                 Mail::to($row->value)->send($report);
                 $this->info("Report inviato con successo a {$row->value}!");
@@ -202,5 +202,28 @@ class SendSummaryReport extends Command
         }
 
         return Command::SUCCESS;
+    }
+
+    /** Svuota le sezioni del report che il destinatario non ha il permesso di vedere. */
+    private function visible(array $data, ?User $user): array
+    {
+        $hidden = [
+            'deadlines' => ['expiredDeadlines', 'upcomingDeadlines'],
+            'issues' => ['openIssues'],
+            'appointments' => ['upcomingAppointments'],
+            'equipment' => ['incompleteVehicles', 'expiringEquipment'],
+        ];
+        foreach ($hidden as $area => $keys) {
+            if (($user?->level($area) ?? 'none') === 'none' || ($area !== 'issues' && ! $user->canView($area))) {
+                foreach ($keys as $key) {
+                    $data[$key] = collect();
+                }
+            }
+        }
+        if (! $user?->canView('appointments')) {
+            $data['vehiclesInMaintenance'] = 0;
+        }
+
+        return $data;
     }
 }

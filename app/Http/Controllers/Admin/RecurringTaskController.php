@@ -76,7 +76,7 @@ class RecurringTaskController extends Controller
 
     private function group(): Group
     {
-        abort_unless(auth()->user()->canManageData(), 403);
+        abort_unless(auth()->user()->canView('tasks'), 403);
 
         return auth()->user()->activeGroup() ?? abort(403);
     }

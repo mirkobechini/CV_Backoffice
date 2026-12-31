@@ -58,7 +58,8 @@
         // Un membro semplice non vede scadenze/storico su questa pagina
         // (segnalato da Mirko 2026-11-28): sono gestione, non qualcosa
         // che gli serve per operare sul veicolo del giorno per giorno.
-        $isManager = auth()->user()?->isManager();
+        $me = auth()->user();
+        $seeDeadlines = $me->canView('deadlines');
         $revisione = $deadlines->get($deadlinesTypes['revisione']);
         $ossigeno = $deadlines->get($deadlinesTypes['ossigeno']);
         $tagliando = $deadlines->get($deadlinesTypes['tagliando']);
@@ -129,7 +130,7 @@
                     data-bs-target="#veh-tab-panoramica" type="button" role="tab" aria-controls="veh-tab-panoramica"
                     aria-selected="true">{{ __('Panoramica') }}</button>
             </li>
-            @if ($isManager)
+            @if ($seeDeadlines)
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" id="veh-tab-scadenze-btn" data-bs-toggle="tab"
                         data-bs-target="#veh-tab-scadenze" type="button" role="tab" aria-controls="veh-tab-scadenze"
@@ -159,7 +160,7 @@
                     data-bs-target="#veh-tab-attrezzatura" type="button" role="tab" aria-controls="veh-tab-attrezzatura"
                     aria-selected="false">{{ __('Attrezzatura') }}</button>
             </li>
-            @if ($isManager)
+            @if ($seeDeadlines)
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" id="veh-tab-storico-btn" data-bs-toggle="tab"
                         data-bs-target="#veh-tab-storico" type="button" role="tab" aria-controls="veh-tab-storico"
@@ -173,18 +174,24 @@
                 aria-labelledby="veh-tab-panoramica-btn">
                 <div class="veh-grid veh-grid-2col">
                     <x-admin.vehicle-show.registry-card :vehicle="$vehicle" />
-                    @if ($isManager)
+                    @if ($seeDeadlines)
                         <x-admin.vehicle-show.deadlines-active-card :vehicle="$vehicle" :active-deadlines="$activeDeadlines" />
                     @endif
                     <x-admin.vehicle-show.tech-specs-card :vehicle="$vehicle" />
+                    @if ($me->canView('tires'))
                     <x-admin.vehicle-show.tires-summary-card :vehicle="$vehicle" />
+                    @endif
+                    @if ($seeDeadlines)
                     <x-admin.vehicle-show.documents-card :vehicle="$vehicle" />
+                    @endif
+                    @if ($me->canView('equipment'))
                     <x-admin.vehicle-show.equipment-summary-card :vehicle="$vehicle" :missing-equipment="$missingEquipment" />
+                    @endif
                     <x-admin.vehicle-show.reliability-trend-card :reliability-trend="$reliabilityTrend" />
                 </div>
             </div>
 
-            @if ($isManager)
+            @if ($seeDeadlines)
                 <div class="tab-pane fade" id="veh-tab-scadenze" role="tabpanel" aria-labelledby="veh-tab-scadenze-btn">
                     <div class="veh-grid veh-grid-2col">
                         <x-admin.vehicle-show.deadlines-active-card :vehicle="$vehicle" :active-deadlines="$activeDeadlines" />
@@ -195,21 +202,29 @@
 
             <div class="tab-pane fade" id="veh-tab-manutenzioni" role="tabpanel"
                 aria-labelledby="veh-tab-manutenzioni-btn">
+                @if ($me->level('issues') !== 'none')
                 <x-admin.vehicle-show.issues-card :vehicle="$vehicle" :issue-providers="$issueProviders" />
+                @endif
+                @if ($me->canView('appointments'))
                 <x-admin.vehicle-show.appointments-history-card :appointments="$vehicleAppointments" />
+                @endif
             </div>
 
             <div class="tab-pane fade" id="veh-tab-pneumatici" role="tabpanel" aria-labelledby="veh-tab-pneumatici-btn">
+                @if ($me->canView('tires'))
                 <x-admin.vehicle-show.tires-card :vehicle="$vehicle" />
+                @endif
             </div>
 
             <div class="tab-pane fade" id="veh-tab-attrezzatura" role="tabpanel"
                 aria-labelledby="veh-tab-attrezzatura-btn">
+                @if ($me->canView('equipment'))
                 <x-admin.vehicle-show.equipment-card :vehicle="$vehicle" :assignable-equipment="$assignableEquipment"
                     :missing-equipment="$missingEquipment" />
+                @endif
             </div>
 
-            @if ($isManager)
+            @if ($seeDeadlines)
                 <div class="tab-pane fade" id="veh-tab-storico" role="tabpanel" aria-labelledby="veh-tab-storico-btn">
                     <x-admin.vehicle-show.deadlines-history-card :vehicle="$vehicle" />
                     <x-admin.vehicle-show.tire-changes-history-card :tire-changes="$vehicle->tireChanges" />

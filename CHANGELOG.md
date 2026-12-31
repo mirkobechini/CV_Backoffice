@@ -4,6 +4,10 @@ Tutte le modifiche significative a questo progetto saranno documentate in questo
 
 ## [Unreleased]
 
+### Security
+
+- Permessi per ruolo: il capo sceglie per sottocapo e membro, area per area, tra nessuno, solo dati base, vede e modifica (pagina "Permessi"). I permessi bloccano pagine, esportazioni e API, non solo il menu. Il membro di default vede solo sigla, targa, nome e veicolo delle attrezzature e i guasti aperti o in lavorazione; l'accesso diretto via indirizzo alle altre pagine non è più possibile. Notifiche e report riepilogativo rispettano i permessi; registro attività e impostazioni sono riservati al capo.
+
 ### Added
 
 - Attività periodiche (capo/sottocapo): card "Da fare" in dashboard con rilevazione km e lavaggi (si completano dai dati) e controlli attrezzature, ossigeno, pressione gomme e livelli (spunta per mezzo, con autore e data). Disattivate di default; dalla pagina "Attività periodiche" si attivano e si scelgono ripetizione (settimanale, mensile, trimestrale, semestrale, annuale) e scadenza.

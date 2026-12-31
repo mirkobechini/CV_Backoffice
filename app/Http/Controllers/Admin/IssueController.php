@@ -11,6 +11,7 @@ use App\Models\Issue;
 use App\Models\IssueSparePart;
 use App\Models\Tire;
 use App\Models\Vehicle;
+use App\Support\LimitedViews;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\Models\Activity;
@@ -30,6 +31,10 @@ class IssueController extends Controller
      */
     public function index(Request $request)
     {
+        if ($request->user()->isLimited('issues')) {
+            return LimitedViews::issues();
+        }
+
         $validated = $request->validate([
             'group_by' => 'nullable|in:vehicle,status,date,part',
             'sort_by' => 'nullable|in:vehicle,status,date,part',
@@ -172,6 +177,10 @@ class IssueController extends Controller
      */
     public function show(Issue $issue)
     {
+        if (auth()->user()->isLimited('issues')) {
+            return LimitedViews::issue($issue);
+        }
+
         $activities = $issue->activities()->with('causer')->latest()->get();
 
         // Lo storico "ordinato"/"arrivato" vive nell'activity log dei pezzi

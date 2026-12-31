@@ -21,6 +21,8 @@ class SettingsController extends Controller
      */
     public function index()
     {
+        abort_unless(auth()->user()->isCapo() || auth()->user()->isSuperadmin(), 403);
+
         // Riservato al superadmin (audit sicurezza 2026-10-22): il backup
         // creato da app:backup-database è un unico dump dell'INTERO
         // database multi-tenant, non del solo gruppo di chi lo richiede —

@@ -3,6 +3,7 @@
 namespace App\Policies\Concerns;
 
 use App\Models\User;
+use App\Support\Permissions;
 
 trait HasRoleBasedAccess
 {
@@ -12,7 +13,7 @@ trait HasRoleBasedAccess
      */
     public function before(User $user): ?bool
     {
-        if ($user->canManageData()) {
+        if ($user->canEdit(Permissions::forPolicy(static::class))) {
             return true;
         }
 

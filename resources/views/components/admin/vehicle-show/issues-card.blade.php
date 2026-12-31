@@ -28,7 +28,7 @@
             // lavorazione, poi chiusi) restano ordinati per data più
             // recente, grazie alla stabilità di sortBy() sopra un array
             // già ordinato per data.
-            $visibleIssues = auth()->user()?->isManager() ? $vehicle->issues : $vehicle->open_issues;
+            $visibleIssues = auth()->user()?->canView('issues') ? $vehicle->issues : $vehicle->open_issues;
             $sortedIssues = $visibleIssues
                 ->sortByDesc(fn($issue) => $issue->event_date?->format('Y-m-d') ?? '')
                 ->sortBy(fn($issue) => in_array($issue->status, ['open', 'in_progress'], true) ? 0 : 1)
@@ -57,7 +57,7 @@
             </div>
         @empty
             <div class="veh-issue-item done"><span class="desc">
-                    {{ auth()->user()?->isManager() ? __('Nessun guasto registrato') : __('Nessun guasto aperto') }}
+                    {{ auth()->user()?->canView('issues') ? __('Nessun guasto registrato') : __('Nessun guasto aperto') }}
                 </span></div>
         @endforelse
     </div>
