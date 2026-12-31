@@ -62,7 +62,7 @@ class EquipmentIssueController extends Controller
         // non è un filtro di default modificabile, lo status_filter sopra
         // resta utilizzabile solo per scegliere tra "aperto"/"in
         // lavorazione", mai "chiuso"/"tutti".
-        if (! auth()->user()->isManager()) {
+        if (! auth()->user()->canEdit('equipment')) {
             $issuesQuery->where('status', '!=', 'closed');
         }
 

@@ -17,6 +17,9 @@
     // (scadenze, lavaggi, in officina, cambio gomme stagionale) è
     // gestione/reportistica non sua (segnalato da Mirko 2026-11-28).
     $isManager = auth()->user()?->isManager();
+    $me = auth()->user();
+    $see = fn (string $area) => $me->canView($area);
+    $any = fn (string $area) => $me->level($area) !== 'none';
 @endphp
 
 @section('content')
@@ -29,6 +32,7 @@
         </div>
         {{-- Nascosto <768px: duplica il FAB "+" già nella bottom nav (restyle
         "Saru", ADR §19). --}}
+        @if (auth()->user()->isManager())
         <div class="dropdown page-header-quick-add">
             <button type="button" class="btn primary" data-bs-toggle="dropdown" data-bs-auto-close="true"
                 aria-expanded="false">
@@ -36,39 +40,52 @@
                 <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i>
             </button>
             <ul class="dropdown-menu dropdown-menu-end">
+                @can('create', \App\Models\Vehicle::class)
                 <li><a class="dropdown-item" href="{{ route('admin.vehicles.create') }}"
                         style="display:flex;align-items:center;gap:10px;">
                         <span class="dropdown-item-icon" style="background:var(--primary-soft);color:var(--primary);"><i
                                 class="fa-solid fa-truck"></i></span>
                         {{ __('Nuovo veicolo') }}</a></li>
+                @endcan
+                @can('create', \App\Models\Issue::class)
                 <li><a class="dropdown-item" href="{{ route('admin.issues.create') }}"
                         style="display:flex;align-items:center;gap:10px;">
                         <span class="dropdown-item-icon" style="background:var(--red-soft);color:var(--red);"><i
                                 class="fa-solid fa-triangle-exclamation"></i></span>
                         {{ __('Nuovo guasto') }}</a></li>
+                @endcan
+                @can('create', \App\Models\FuelLog::class)
                 <li><a class="dropdown-item" href="{{ route('admin.fuel-logs.create') }}"
                         style="display:flex;align-items:center;gap:10px;">
                         <span class="dropdown-item-icon" style="background:var(--blue-soft);color:var(--blue);"><i
                                 class="fa-solid fa-gas-pump"></i></span>
                         {{ __('Nuovo rifornimento') }}</a></li>
+                @endcan
+                @can('create', \App\Models\MaintenanceRecord::class)
                 <li><a class="dropdown-item" href="{{ route('admin.maintenance-records.create') }}"
                         style="display:flex;align-items:center;gap:10px;">
                         <span class="dropdown-item-icon" style="background:var(--amber-soft);color:var(--amber);"><i
                                 class="fa-solid fa-calendar-check"></i></span>
                         {{ __('Nuovo appuntamento') }}</a></li>
+                @endcan
                 <x-admin.appointment-preset-links variant="dropdown" />
+                @can('create', \App\Models\EquipmentIssue::class)
                 <li><a class="dropdown-item" href="{{ route('admin.equipment-issues.create') }}"
                         style="display:flex;align-items:center;gap:10px;">
                         <span class="dropdown-item-icon" style="background:var(--red-soft);color:var(--red);"><i
                                 class="fa-solid fa-screwdriver-wrench"></i></span>
                         {{ __('Nuovo guasto attrezzatura') }}</a></li>
+                @endcan
+                @can('create', \App\Models\EquipmentMaintenanceRecord::class)
                 <li><a class="dropdown-item" href="{{ route('admin.equipment-maintenance-records.create') }}"
                         style="display:flex;align-items:center;gap:10px;">
                         <span class="dropdown-item-icon" style="background:var(--amber-soft);color:var(--amber);"><i
                                 class="fa-solid fa-calendar-plus"></i></span>
                         {{ __('Nuovo appuntamento attrezzatura') }}</a></li>
+                @endcan
             </ul>
         </div>
+        @endif
     </div>
 
     @if ($attentionCount > 0)
@@ -120,31 +137,49 @@
     <div class="dash-columns">
         <div class="dash-col">
             <x-dashboard.recurring-tasks-card :tasks="$recurringTasks" />
-            <x-dashboard.open-issues-card :open-issues="$openIssues" />
-            <x-dashboard.open-equipment-issues-card :open-equipment-issues="$openEquipmentIssues" />
-            @if ($isManager)
+            @if ($any('issues'))
+                <x-dashboard.open-issues-card :open-issues="$openIssues" />
+            @endif
+            @if ($any('equipment'))
+                <x-dashboard.open-equipment-issues-card :open-equipment-issues="$openEquipmentIssues" />
+            @endif
+            @if ($see('deadlines'))
                 <x-dashboard.upcoming-deadlines-card :upcoming-deadlines="$upcomingDeadlines" />
                 <x-dashboard.expired-deadlines-card :expired-deadlines="$expiredDeadlines" />
             @endif
         </div>
-        @if ($isManager)
+        @if ($see('appointments') || $see('equipment'))
             <div class="dash-col">
-                <x-dashboard.upcoming-appointments-card :upcoming-appointments="$upcomingAppointments" />
-                <x-dashboard.upcoming-equipment-appointments-card
-                    :upcoming-equipment-appointments="$upcomingEquipmentAppointments" />
-                <x-dashboard.in-workshop-card :in-workshop-records="$inWorkshopRecords" />
-                <x-dashboard.expiring-equipment-card :expiring-equipment="$expiringEquipment" />
+                @if ($see('appointments'))
+                    <x-dashboard.upcoming-appointments-card :upcoming-appointments="$upcomingAppointments" />
+                @endif
+                @if ($see('equipment'))
+                    <x-dashboard.upcoming-equipment-appointments-card
+                        :upcoming-equipment-appointments="$upcomingEquipmentAppointments" />
+                @endif
+                @if ($see('appointments'))
+                    <x-dashboard.in-workshop-card :in-workshop-records="$inWorkshopRecords" />
+                @endif
+                @if ($see('equipment'))
+                    <x-dashboard.expiring-equipment-card :expiring-equipment="$expiringEquipment" />
+                @endif
             </div>
         @endif
         <div class="dash-col">
-            <x-dashboard.equipment-completeness-card :total-vehicles="$totalVehicles"
-                :incomplete-vehicles="$incompleteVehicles" />
-            @if ($isManager)
+            @if ($see('equipment'))
+                <x-dashboard.equipment-completeness-card :total-vehicles="$totalVehicles"
+                    :incomplete-vehicles="$incompleteVehicles" />
+            @endif
+            @if ($see('tires'))
                 <x-dashboard.tire-season-card :tire-season-expected="$tireSeasonExpected"
                     :tire-season-next-switch="$tireSeasonNextSwitch"
                     :tire-season-compliant-count="$tireSeasonCompliantCount"
                     :tire-season-pending="$tireSeasonPending" :tire-season-overdue="$tireSeasonOverdue" />
+            @endif
+            @if ($see('fleet'))
                 <x-dashboard.fuel-forecast-card :fuel-forecast="$fuelForecast" />
+            @endif
+            @if ($see('appointments'))
                 <x-dashboard.car-wash-card :car-wash-total="$carWashTotal" :car-wash-washed-count="$carWashWashedCount"
                     :car-wash-missing-vehicles="$carWashMissingVehicles" :car-wash-records="$carWashRecords" />
             @endif

@@ -1,36 +1,34 @@
 @props(['totalVehicles', 'openIssues', 'upcomingDeadlines', 'expiredDeadlines', 'inWorkshopCount', 'expiringEquipment', 'activeInsurancePremiumTotal', 'carWashWashedCount', 'lowFuelCount'])
 
-{{--
-    Un membro semplice non vede più Guasti/Scadenze/Appuntamenti come
-    pagine a sé stanti in sidebar (segnalato da Mirko 2026-11-28): questi
-    KPI linkavano lì, restando un punto cieco incoerente col resto —
-    nascosti anche loro per lui.
---}}
-
 {{-- Due righe: sopra ciò che richiede un intervento, sotto lo stato della flotta
 (sotto i 768px si apre con "Vedi tutti gli indicatori"; toggle via classe e non
 `[hidden]`, che il preflight Tailwind rende impossibile da sovrascrivere).
-Un membro semplice vede solo veicoli e attrezzature, in un'unica riga. --}}
+Ogni indicatore compare solo se il ruolo può vedere la sua area. --}}
 @php
-    $isManager = auth()->user()?->isManager();
-    $vehicles = [route('admin.vehicles.index'), 'k1', 'fa-truck', $totalVehicles, __('Veicoli totali')];
-    $equipment = [route('admin.equipments.index'), 'k6', 'fa-toolbox', $expiringEquipment->count(), __('Attrez. in scadenza')];
-    $main = $isManager ? [
-        [route('admin.issues.index'), 'k2', 'fa-triangle-exclamation', $openIssues->count(), __('Guasti aperti')],
-        [route('admin.deadlines.index'), 'k2', 'fa-calendar-xmark', $expiredDeadlines->count(), __('Scadenze scadute')],
-        [route('admin.deadlines.index'), 'k3', 'fa-clock', $upcomingDeadlines->count(), __('Scadenze imminenti')],
-        [route('admin.fuel-logs.index'), 'k3', 'fa-gas-pump', $lowFuelCount, __('Da rifornire')],
-    ] : [$vehicles, $equipment];
-    $extra = $isManager ? [
+    $me = auth()->user();
+    $pick = fn (array $rows) => array_values(array_filter($rows, fn ($r) => $r[0]));
+    $vehicles = [$me->level('vehicles') !== 'none', route('admin.vehicles.index'), 'k1', 'fa-truck', $totalVehicles, __('Veicoli totali')];
+    $equipment = [$me->canView('equipment'), route('admin.equipments.index'), 'k6', 'fa-toolbox', $expiringEquipment->count(), __('Attrez. in scadenza')];
+    $main = $pick([
+        [$me->level('issues') !== 'none', route('admin.issues.index'), 'k2', 'fa-triangle-exclamation', $openIssues->count(), __('Guasti aperti')],
+        [$me->canView('deadlines'), route('admin.deadlines.index'), 'k2', 'fa-calendar-xmark', $expiredDeadlines->count(), __('Scadenze scadute')],
+        [$me->canView('deadlines'), route('admin.deadlines.index'), 'k3', 'fa-clock', $upcomingDeadlines->count(), __('Scadenze imminenti')],
+        [$me->canView('fleet'), route('admin.fuel-logs.index'), 'k3', 'fa-gas-pump', $lowFuelCount, __('Da rifornire')],
+    ]);
+    $extra = $pick([
         $vehicles,
-        [route('admin.maintenance-records.index'), 'k5', 'fa-wrench', $inWorkshopCount, __('In officina')],
-        [route('admin.maintenance-records.car-washes'), 'k6', 'fa-soap', $carWashWashedCount.' / '.$totalVehicles, __('Lavati nel mese')],
+        [$me->canView('appointments'), route('admin.maintenance-records.index'), 'k5', 'fa-wrench', $inWorkshopCount, __('In officina')],
+        [$me->canView('appointments'), route('admin.maintenance-records.car-washes'), 'k6', 'fa-soap', $carWashWashedCount.' / '.$totalVehicles, __('Lavati nel mese')],
         $equipment,
-        [route('admin.deadlines.insurances'), 'k7', 'fa-shield-halved', '€ '.number_format($activeInsurancePremiumTotal, 2, ',', '.'), __('Premio assicurativo annuo')],
-    ] : [];
+        [$me->canView('deadlines'), route('admin.deadlines.insurances'), 'k7', 'fa-shield-halved', '€ '.number_format($activeInsurancePremiumTotal, 2, ',', '.'), __('Premio assicurativo annuo')],
+    ]);
+    // Con poco da mostrare una riga sola, senza il toggle.
+    if (count($main) + count($extra) <= 4) {
+        [$main, $extra] = [array_merge($main, $extra), []];
+    }
 @endphp
 <div class="dash-kpis dash-kpis-main">
-    @foreach ($main as [$url, $color, $icon, $value, $label])
+    @foreach ($main as [, $url, $color, $icon, $value, $label])
         <a href="{{ $url }}" class="dash-kpi">
             <div class="ic {{ $color }}"><i class="fa-solid {{ $icon }}"></i></div>
             <div class="val">{{ $value }}</div>
@@ -38,9 +36,9 @@ Un membro semplice vede solo veicoli e attrezzature, in un'unica riga. --}}
         </a>
     @endforeach
 </div>
-@if ($isManager)
+@if ($extra)
     <div class="dash-kpis dash-kpis-extra is-collapsed" id="dash-kpis-extra">
-        @foreach ($extra as [$url, $color, $icon, $value, $label])
+        @foreach ($extra as [, $url, $color, $icon, $value, $label])
             <a href="{{ $url }}" class="dash-kpi">
                 <div class="ic {{ $color }}"><i class="fa-solid {{ $icon }}"></i></div>
                 <div class="val">{{ $value }}</div>

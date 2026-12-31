@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Permissions;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,6 +15,8 @@ use PragmaRX\Google2FA\Google2FA;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
+    private array $areaLevels = [];
+
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
 
@@ -304,13 +307,51 @@ class User extends Authenticatable implements MustVerifyEmail
         return in_array($this->roleIn($this->activeGroup()), [Group::ROLE_CAPO, Group::ROLE_SOTTOCAPO], true);
     }
 
+    /** Livello di permesso nel gruppo attivo (vedi App\Support\Permissions). */
+    public function level(string $area): string
+    {
+        $group = $this->activeGroup();
+        $role = $group ? $this->roleIn($group) : null;
+
+        if (! $role) {
+            return Permissions::NONE;
+        }
+        if ($role === Group::ROLE_CAPO) {
+            return $area === 'statistics' ? Permissions::VIEW : Permissions::EDIT;
+        }
+
+        $this->areaLevels[$group->id] ??= RolePermission::where('group_id', $group->id)
+            ->where('role', $role)
+            ->pluck('level', 'area')
+            ->all();
+
+        return $this->areaLevels[$group->id][$area] ?? Permissions::default($role, $area);
+    }
+
+    public function canView(string $area): bool
+    {
+        return in_array($this->level($area), [Permissions::VIEW, Permissions::EDIT], true);
+    }
+
+    public function canEdit(string $area): bool
+    {
+        return $this->level($area) === Permissions::EDIT;
+    }
+
+    public function isLimited(string $area): bool
+    {
+        return $this->level($area) === Permissions::LIMITED;
+    }
+
     /**
-     * True se l'utente può gestire (modificare/creare/eliminare) i dati nel
-     * gruppo attivo. Capo e sottocapo possono gestire; i membri base solo
-     * visualizzare.
+     * True se l'utente può modificare i dati della pagina corrente: nelle
+     * rotte di un'area vale il permesso di quell'area, altrove il ruolo
+     * (capo/sottocapo).
      */
     public function canManageData(): bool
     {
-        return $this->isManager();
+        $area = Permissions::routeArea(request());
+
+        return $area ? $this->canEdit($area) : $this->isManager();
     }
 }

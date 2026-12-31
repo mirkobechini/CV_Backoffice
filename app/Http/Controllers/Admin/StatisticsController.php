@@ -39,7 +39,7 @@ class StatisticsController extends Controller
         EquipmentStatisticsService $equipmentStatistics,
         DeadlineStatisticsService $deadlineStatistics,
     ) {
-        if (! $request->user()->canManageData()) {
+        if (! $request->user()->canView('statistics')) {
             abort(403);
         }
 

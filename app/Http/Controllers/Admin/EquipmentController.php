@@ -11,6 +11,7 @@ use App\Models\EquipmentType;
 use App\Models\Vehicle;
 use App\Services\EquipmentRevisionDateCalculator;
 use App\Services\QrCodeGenerator;
+use App\Support\LimitedViews;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -30,6 +31,10 @@ class EquipmentController extends Controller
      */
     public function index(Request $request)
     {
+        if ($request->user()->isLimited('equipment')) {
+            return LimitedViews::equipments();
+        }
+
         $validated = $request->validate([
             'status_filter' => 'nullable|in:all,expired,pending,valid',
             'group_by' => 'nullable|in:type,status,vehicle',
@@ -159,6 +164,10 @@ class EquipmentController extends Controller
      */
     public function show(Equipment $equipment)
     {
+        if (auth()->user()->isLimited('equipment')) {
+            return LimitedViews::equipment($equipment);
+        }
+
         $equipment->load('vehicle.brand', 'vehicle.carModel', 'equipmentType', 'revisions', 'maintenanceRecords.provider');
 
         return view('admin.equipments.show', compact('equipment'));

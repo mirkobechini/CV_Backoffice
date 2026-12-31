@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\MaintenanceCalendarController;
 use App\Http\Controllers\Admin\MaintenanceRecordController;
 use App\Http\Controllers\Admin\MileageLogController;
 use App\Http\Controllers\Admin\NotificationSettingController;
+use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\ProviderController;
 use App\Http\Controllers\Admin\RecurringTaskController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -42,6 +43,7 @@ use App\Http\Controllers\Superadmin\GroupController as SuperadminGroupController
 use App\Http\Controllers\Superadmin\LicenseController;
 use App\Http\Controllers\TelegramWebhookController;
 use App\Http\Controllers\TwoFactorAuthenticationController;
+use App\Http\Middleware\EnforceAreaPermission;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -93,7 +95,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
 });
 
-Route::middleware(['auth', 'verified', 'throttle:admin-mutations'])
+Route::middleware(['auth', 'verified', 'throttle:admin-mutations', EnforceAreaPermission::class])
     ->name('admin.')
     ->prefix('admin')
     ->group(function () {
@@ -199,6 +201,8 @@ Route::middleware(['auth', 'verified', 'throttle:admin-mutations'])
 
         Route::resource('maintenance-records', MaintenanceRecordController::class)
             ->parameters(['maintenance-records' => 'maintenanceRecord']);
+        Route::get('permissions', [PermissionController::class, 'index'])->name('permissions.index');
+        Route::put('permissions', [PermissionController::class, 'update'])->name('permissions.update');
         Route::get('recurring-tasks', [RecurringTaskController::class, 'index'])->name('recurring-tasks.index');
         Route::put('recurring-tasks', [RecurringTaskController::class, 'update'])->name('recurring-tasks.update');
         Route::get('recurring-tasks/{task}', [RecurringTaskController::class, 'show'])->name('recurring-tasks.show');

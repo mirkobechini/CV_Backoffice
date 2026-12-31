@@ -19,7 +19,7 @@
         {{-- Un membro semplice vede solo i pneumatici montati, non lo
              storico (a magazzino/dismessi) — segnalato da Mirko
              2026-11-28. --}}
-        @php($visibleTires = auth()->user()?->isManager() ? $vehicle->tires : $vehicle->tires->where('status', 'mounted'))
+        @php($visibleTires = auth()->user()?->canEdit('tires') ? $vehicle->tires : $vehicle->tires->where('status', 'mounted'))
         @forelse ($visibleTires->sortByDesc('status') as $tire)
             <div class="veh-eq-item">
                 <span class="ic"><i class="fa-solid fa-circle-dot"></i></span>
